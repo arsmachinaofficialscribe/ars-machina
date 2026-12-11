@@ -1,0 +1,7 @@
+.amz .amz-arts td{vertical-align:middle}
+.amz .amz-arts td.n input{width:6.5em}
+.amz .amz-arts td small{color:var(--muted)}
+.amz h4{margin:14px 0 6px;font-size:var(--fs-4,15px)}
+.amz .amz-sp .note{margin:6px 0}
+.amz-tt th,.amz-tt td{padding:4px 8px}
+.amz-play .rnotes{margin-top:8px}

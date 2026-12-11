@@ -1,7 +1,7 @@
 # Ars Machina — Scribe and Cast
-## Player-facing changelog: v4.8.9.2 through v4.10.0.1
+## Player-facing changelog: v4.8.9.2 through v4.11.3.0
 
-This is a consolidated guide to the important player-facing changes from v4.8.9.2 through v4.10.0.1. It combines the original v4.9.2.0 summary with later improvements and corrections. Earlier entries are summarized where later work superseded them.
+This is a consolidated guide to the important player-facing changes from v4.8.9.2 through v4.11.3.0. It combines the original v4.9.2.0 summary with later improvements and corrections. Earlier entries are summarized where later work superseded them.
 
 ## v4.8.9.2 — Credits, recovery and safer file handling
 
@@ -76,6 +76,50 @@ This is a consolidated guide to the important player-facing changes from v4.8.9.
 - **Pray for a miracle** with the level adjusted for how soon and how badly it is needed, and **invoke God’s aid** for +1 to +3 on a scene’s rolls until one fails.
 - **Temper** a Dominion aura with one of seven virtues, or **tarnish** an Infernal aura with a sin; the trait then shows as a bonus or penalty you tick on the rolls it touches.
 - **Ars Notoria**: recite the seven Rings of Solomon in order, with every modifier; active rings add their experience and Characteristics in Play. Build checks the language requirements and gives 50 experience points for the languages.
+
+## v4.11.3.0 — Rules shared by rival wizards, and the Amazon remainder (2026-12-10)
+
+- **Rival wizards** (*Rival Magic* pp. 6–12): if you are an Amazon sorceress or a Muspelli, learning a new Supernatural Ability now costs 15, or the sum of your Supernatural Abilities and Arts if that is higher. A Muspelli’s favored powers cost nothing (there is an optional rule to make them cost 15). You gain no Warping from living in a Magic aura.
+- **Defense rolls:** Play › Hedge magic rolls Immovable Object, Strength of Form and Veil of Secrecy from your best defense. Amazon Consonant defenses now show in Play. Greater Magical Defenses doubles them, and No Magical Defenses removes them.
+- **Rival magic pane:** works out the Opening Ease Factor for your apprentice, finds vis, and makes Lesser Craft Magic items. It also notes how the Gift affects other wizards.
+- **New Virtue and Flaw:** Potent Sorcery, a +3 within its focus that you tick under a roll’s optional modifiers. Known Wizard is a Flaw.
+- **Amazons:** the labrys, sagaris, pelta, Scythian bow and Amazonian armor are in the weapon and armor lists. In Seasons you raise your Arts by teaching or contemplation, and Symbolic Understanding and Martial Connection to Magic add their extra experience. You can also open an apprentice. Play runs the Centaur’s Heart and Living Goddess Initiations.
+- **Samples:** New Character › Companion can start from *Rival Magic*’s Polemusa or Klymene.
+- **Corrections:** sample characters no longer count their readied weapons and worn armor twice; the Knight’s Encumbrance drops from 5 to 3. Amazonian Chant no longer needs Latin.
+
+## v4.11.2.0 — Muspelli magic (2026-12-10)
+
+- **Muspelli** (*Rival Magic* pp. 76–106): take the Muspelli Virtue and Build › Hedge Magic shows a Muspelli block. Choose your jotun patron and its ally to get your six favored powers. The block also covers your apprenticeship experience, your giant form (the etin-mod) and its Qualities, your Heipt Points and the effects you hold in your gandur.
+- **Etin-mod switch:** in Play, Situation has a Human form / Etin-mod switch. In giant form every roll uses the giant’s Characteristics and Size, Soak rises, social rolls take –6, and General Flaws stop applying. The app keeps the hourly roll to hold the form, and its toll falls on your human form when you change back. Your PDF sheet always shows your human form.
+- **Utiseta rituals:** Play › Hedge magic works out the Ease Factor and Power Modifier, rolls the casting, gathers power hour by hour, and stores the finished effect in your gandur.
+- **Heipt and Gleipnir:** the Heipt roll replaces Twilight, with gipt and gleipnir results. Gleipnir lowers your Supernatural Abilities. You can also summon your patron.
+- **Optional rules:** three new ones in Settings › Optional rules, all off by default.
+- **Corrections:** an Amazon rite at exactly its level now fails. Magic Aura Temple starts the temple at aura 3. Three Heads is now the Flaw *Horrifying Appearance — Three Heads*. The seven Muspelli Abilities no longer come free with other *Rival Magic* Virtues.
+## v4.11.1.0 — Rival Magic corrections and Muspelli Virtues (2026-12-10)
+
+- **New Virtues** (*Rival Magic* p. 83): Sjonhverfing, Spadomur, Storm’s Eye, Threads of Fate, Valgaldrar, Wildfire and Winter’s Breath. Each is a Major Supernatural Virtue and gives its Ability at a score of 1.
+- **Corrected pages:** the Muspelli Abilities now point to their own entries (pp. 96–104) instead of p. 85. Summon Animals points to the core book.
+- **Amazon scepter:** it now helps a sorceress’s Temple Total only when she learns an incantation, as the book says. It no longer adds when she learns a rite or opens an apprentice’s Gift. If your troupe prefers the old way, turn it back on in Settings › Optional rules. A second optional rule counts the scepter only once when aiming.
+- **Clearer explanations:** a rite’s long-term Fatigue and a tie on the Sacred Sickness roll now say which rule they follow. The rolls are unchanged.
+
+## v4.11.0.0 — Amazonian sorcery (2026-12-03)
+
+- **New: Amazon sorceresses** (*Rival Magic* pp. 17–43). Give a companion The Gift and the Amazon Sorceress Virtue and the Hedge Magic section gains an Amazonian sorcery block. It holds the eight Arts (Alala, Ma’at, Papaios; Api, Kardia, Nux, Soma, Zoi) with the magical defence each Consonant gives, the scepter, her incantations and rites, the 44 spells printed in the book, the spell guidelines, and her Sacred Sickness tally.
+- **Creation:** later life runs only to the age she was apprenticed. Her fifteen-year apprenticeship gives 240 experience points (300 with Skilled Mistress) for Abilities, Arts and spells, plus 30 a year after it. The checks cover The Gift, Amazonian Chant 3, Spellcraft 1 and Cult Lore 1, at least 60 spell levels, every spell within its Temple Total, rites and requisites, the scepter, her age, and the Abilities, Virtues and Flaws an Amazon may not have.
+- **Play › Hedge magic:** cast any spell she knows or an unlisted one. The result shows whether the spell hits, its Penetration, what a target must roll to resist and how long it really lasts. A failed incantation costs Fatigue; a rite checks Cult Lore and takes long-term Fatigue and Warping; a botch records Warping. Temple Totals for every Vowel and Consonant, learning, contemplation, and the roll to overcome the Sacred Sickness are there too.
+- **New Virtues, Flaws and an Ability:** Martial Connection to Magic, Strong Magic, Proven Raider, Skilled Mistress, Poor Incantation Magic, Magic Aura Temple and Amazonian Cult Lore. For a sorceress, Clumsy Magic, Harnessed Magic, Unpredictable Magic and Short-Lived Magic count as Major.
+
+## v4.10.0.3 — Free Virtues and Gifted companions (2026-12-03)
+
+- **Fixed: the Free tick box on Virtues and Flaws.** It never appeared, so a House’s free Virtues and Flaws (Ex Miscellanea’s tradition Virtues and compulsory Flaw, for example) could not be marked free. Point at the row, or click into it, and the box shows; once ticked it stays.
+- **Fixed: Gifted companions.** The Gift is now in a companion’s Virtue list. It costs nothing and lets the companion take Hermetic Virtues and Flaws, as the Definitive Edition allows (pp. 45, 63). Grogs still cannot take it (p. 64).
+
+## v4.10.0.2 — Focus, limits and page fixes (2026-11-21)
+
+- **Fixed: Tab out of a Play field.** Leaving a field such as long-term Fatigue or the language cap with Tab put the keyboard nowhere, so the next key did nothing; a click on a wound + straight after typing there could be lost too.
+- **Fixed: Play number fields keep to their limits.** Long-term Fatigue and the language cap took values above 5.
+- **Fixed: Hex and Sense Passions** now give their Ability at score 1, as the Definitive Edition prints (pp. 85, 107).
+- **Fixed page references** for Animal Handling, Animal Ken, Area Lore, Enchanting Music, Faerie Lore, Magic Theory, Medicine, Organization Lore, Hex and Sense Passions.
 
 ## v4.10.0.1 — Typing fix (2026-11-14)
 

@@ -865,7 +865,7 @@ async function f998Checks(url, tag) {
       await go('magus', 'example'); await go('grog'); o.reset2 = MN.newFrom; closeMenu && closeMenu();
       return o;
     });
-    check(tag + 'New Character: magus offers blank or the example; companion and grog offer blank and two book templates', r.magus === 'blank,example' && r.comp === 'blank,s:knight,s:scholar' && r.grog === 'blank,s:hunter,s:soldier', JSON.stringify([r.magus, r.comp, r.grog]));
+    check(tag + 'New Character: magus offers blank or the example; companion and grog offer blank and two book templates', r.magus === 'blank,example' && r.comp === 'blank,s:knight,s:scholar,s:polemusa,s:klymene' && r.grog === 'blank,s:hunter,s:soldier', JSON.stringify([r.magus, r.comp, r.grog]));
     const R = r.res, ok = (k, type, name, xp) => R[k] && R[k].type === type && R[k].name === name && R[k].bad.length === 0 && R[k].xp === xp;
     check(tag + 'the Knight (DE p. 34) and the Female Scholar (DE p. 33) open as companions and pass every creation check', ok('s:knight', 'companion', 'The Knight', 445) && R['s:knight'].relic && ok('s:scholar', 'companion', 'The Female Scholar', 270), JSON.stringify([R['s:knight'], R['s:scholar']]));
     check(tag + 'the Hunter and the Standard Soldier (DE p. 32) open as grogs and pass every creation check', ok('s:hunter', 'grog', 'The Hunter', 320) && ok('s:soldier', 'grog', 'The Standard Soldier', 395), JSON.stringify([R['s:hunter'], R['s:soldier']]));
@@ -1521,6 +1521,8 @@ async function typingChecks(url, tag) {
     await enter(p);
     if (!(await p.evaluate(() => !!document.getElementById('v4.10.0.1')))) { check(tag + 'typing: skipped (no v4.10.0.1)', true); return; }
     const sel = (f) => f.pk ? `input[data-pk="${f.pk}"]` : `#work [data-k="${f.k}"]`;
+    /* from 4.10.0.2 a Play number field keeps to its maximum: 25 in a 0-5 field is 5 */
+    const document_has_4_10_0_2 = await p.evaluate(() => !!document.getElementById('v4.10.0.2'));
     const bad = []; let n = 0;
     for (const ty of ['magus', 'companion', 'grog']) {
       for (const mode of ['build', 'play']) {
@@ -1533,7 +1535,7 @@ async function typingChecks(url, tag) {
             document.querySelectorAll('#work section.folio.shut').forEach(s => s.classList.remove('shut'));
             const all = [...document.querySelectorAll('#work input[data-k], #work textarea[data-k]')].filter(i => (i.type === 'number' || i.type === 'text' || i.tagName === 'TEXTAREA') && vis(i));
             const num = all.filter(i => i.type === 'number'), txt = all.filter(i => i.type !== 'number').slice(0, 6);
-            return num.concat(txt).map(i => ({ k: i.dataset.k, num: i.type === 'number' })).filter((f, i, a) => a.findIndex(g => g.k === f.k) === i);
+            return num.concat(txt).map(i => ({ k: i.dataset.k, num: i.type === 'number', mx: i.max || '' })).filter((f, i, a) => a.findIndex(g => g.k === f.k) === i);
           }
           const out = [], tabs = [...new Set([...document.querySelectorAll('.gt [data-t], nav.ptabs [data-t]')].map(b => b.dataset.t))];
           const ctabs = [...new Set([...document.querySelectorAll('[data-pact="ctab"][data-t]')].map(b => b.dataset.t))];
@@ -1541,7 +1543,7 @@ async function typingChecks(url, tag) {
             const b = tb[0] === 'c' ? document.querySelector(`[data-pact="ctab"][data-t="${tb[1]}"]`) : document.querySelector(`.gt [data-t="${tb[1]}"], nav.ptabs [data-t="${tb[1]}"]`);
             b && b.click(); await new Promise(z => setTimeout(z, 250));
             [...document.querySelectorAll('input[data-pk]')].filter(i => (i.type === 'number' || i.type === 'text') && vis(i))
-              .forEach(i => out.some(f => f.pk === i.dataset.pk) || out.push({ pk: i.dataset.pk, num: i.type === 'number', tb }));
+              .forEach(i => out.some(f => f.pk === i.dataset.pk) || out.push({ pk: i.dataset.pk, num: i.type === 'number', tb, mx: i.max || '' }));
           }
           return out;
         }, [ty, mode]);
@@ -1558,13 +1560,495 @@ async function typingChecks(url, tag) {
           await p.keyboard.press('Control+A');                    /* as a player would: select what is there, then type */
           await p.keyboard.type('2'); await p.waitForTimeout(350); await p.keyboard.type('5'); await p.waitForTimeout(350);
           const v = await p.evaluate(s => { const i = document.querySelector(s); return i ? i.value : null; }, sel(f));
-          n++; v !== '25' && bad.push(ty + '/' + mode + ':' + (f.pk || f.k) + '=' + v);
+          n++; const want = f.num && f.pk && f.mx !== '' && +f.mx < 25 && document_has_4_10_0_2 ? f.mx : '25'; v !== want && bad.push(ty + '/' + mode + ':' + (f.pk || f.k) + '=' + v);
         }
       }
     }
     await p.evaluate(() => { st = blankState('magus'); persist(); setMode('build'); renderAll(); });
     check(tag + 'typing: "2" then "5" gives 25 in every Build and Play field tried (' + n + ' fields, three character types)', bad.length === 0 && n > 40, bad.slice(0, 8).join(' | '));
     check(tag + 'typing: no page errors', errs.length === 0, errs.slice(0, 2).join(' | '));
+  } finally { await browser.close(); }
+}
+
+async function f41100Checks(url, tag) {
+  const { chromium } = require('playwright');
+  const browser = await chromium.launch();
+  try {
+    const { p, errs } = await pageFor(browser, url, tag);
+    await enter(p);
+    if (!(await p.evaluate(() => !!document.getElementById('v4.11.0.0')))) { check(tag + 'skipped (no v4.11.0.0)', true); return; }
+    /* an Amazon sorceress: Gifted companion, apprenticed at 9, Chant 3, Spellcraft 1, Cult Lore 1, Com +2, Int +1 */
+    const make = (extra) => p.evaluate(async (extra) => {
+      const m = document.getElementById('menu'); m && (m.hidden = true, document.body.classList.remove('menu-open'));
+      localStorage.setItem('am-tip-seal', '1'); const t = document.getElementById('am-seal-tip'); t && t.remove();
+      st = blankState('companion'); st.ages.age = 24; st.ages.apprentAt = 9; st.ages.post = 0;
+      st.vf.push({ n: 'The Gift', kind: 'V' }, { n: 'Amazon Sorceress', kind: 'V' });
+      (extra.vf || []).forEach(n => st.vf.push({ n, kind: VF_BY[n] ? VF_BY[n].kind : 'V' }));
+      st.chars.Com = 2; st.chars.Int = 1;
+      st.abil.push({ n: 'Amazonian Chant', prm: '', sp: '', xp: 0, free: 30 }, { n: 'Amazonian Spellcraft', prm: '', sp: '', xp: 0, free: 5 }, { n: 'Amazonian Cult Lore', prm: '', sp: '', xp: 0, free: 5 }, { n: 'Finesse', prm: '', sp: '', xp: 0, free: 15 });
+      st = migrate(st); Object.assign(st.amz.arts, { Al: 21, Ma: 6, Pa: 6, Ap: 6, Ka: 6, Nu: 1, So: 21, Zo: 6 });
+      setMode('build'); renderAll(); await new Promise(z => setTimeout(z, 350));
+    }, extra || {});
+    await make();
+    const b = await p.evaluate(() => {
+      const blk = document.querySelector('#s-hedge-known #amz-build'), rail = !document.querySelector('#rail .f976-na[aria-disabled]') || ![...document.querySelectorAll('#rail .f976-na')].some(x => /Hedge/.test(x.textContent));
+      const B = budget(st), ap = B.pools.find(x => /^Amazonian apprenticeship/.test(x[0])), ll = B.pools.find(x => /^Later life/.test(x[0]));
+      return { blk: !!blk, rail, ap: ap && ap[1], ll: ll && ll[1], arts: blk ? blk.querySelectorAll('.amz-arts tbody tr').length : 0, cost: amAmazonCost().xp };
+    });
+    check(tag + 'Amazon: sorcery block in Hedge Magic with eight Arts, rail entry open', b.blk && b.arts === 8 && b.rail, JSON.stringify(b));
+    check(tag + 'Amazon: apprenticeship pool 240, later life to age 9 (4 yr × 15), Arts XP counted', b.ap === 240 && b.ll === 60 && b.cost === 73, JSON.stringify(b));
+    /* add a published spell through the Build select */
+    await p.evaluate(() => { const h = document.getElementById('s-hedge-known'); h && h.classList.contains('shut') && toggleFolio(h); }); await p.waitForTimeout(300);
+    const mv = await p.evaluate(() => [...document.querySelectorAll('select[data-amzadd] option')].find(o => /^The Blade of Menhit/.test(o.textContent)).value); await p.selectOption('select[data-amzadd]', mv); await p.waitForTimeout(400);
+    const sp = await p.evaluate(() => JSON.stringify(st.amz.spells[0]));
+    check(tag + 'Amazon: The Blade of Menhit added from the book (AlSo 10, RM p. 38)', /"n":"The Blade of Menhit","v":"Al","c":"So","lvl":10,"r":"Seen Stranger","d":"Momentary".*"ref":"RM p. 38"/.test(sp), sp);
+    const ck = await p.evaluate(() => checks(st).filter(c => /RM p/.test(c.t)).map(c => (c.ok ? '+' : '-') + c.t.slice(0, 50)));
+    const ok = n => ck.some(c => c[0] === '+' && c.includes(n)), bad = n => ck.some(c => c[0] === '-' && c.includes(n));
+    check(tag + 'Amazon: creation checks (Gift ok, minimum Abilities ok, 60 levels short, age ok)', ok('must have The Gift') && ok('At least Amazonian Chant 3') && bad('At least 60 experience') && ok('Age at least 24'), ck.join(' | '));
+    const sk = await p.evaluate(async () => { const s = budget(Object.assign({}, st, { vf: st.vf.concat([{ n: 'Skilled Mistress', kind: 'V' }]) })); st.vf.push({ n: 'Clumsy Magic', kind: 'F' }); const c = vfCost(st.vf[st.vf.length - 1]); st.vf.pop(); return [s.pools.find(x => /^Amazonian apprenticeship/.test(x[0]))[1], c]; });
+    check(tag + 'Amazon: Skilled Mistress gives 300; Clumsy Magic costs as a Major Flaw (RM p. 18)', sk[0] === 300 && sk[1] === 3, JSON.stringify(sk));
+    const gate = await p.evaluate(() => { const s = blankState('companion'); s.vf.push({ n: 'Amazon Sorceress', kind: 'V' }); s.abil.push({ n: 'Magic Theory', prm: '', sp: '', xp: 5, free: 0 }); return checks(s).filter(c => /RM p/.test(c.t) && !c.ok).map(c => c.t.slice(0, 40)); });
+    check(tag + 'Amazon: without The Gift, and with Magic Theory, the checks fail', gate.some(t => /The Gift/.test(t)) && gate.some(t => /other societies/.test(t)), gate.join(' | '));
+    /* Play: casting The Blade of Menhit; Com 2 + Al 6 + So 6 = 14, no aura */
+    const pl = await p.evaluate(async () => {
+      setMode('play'); P().tab = 'hedge'; renderPlay(); await new Promise(z => setTimeout(z, 300));
+      const tab = !!document.querySelector('.gt [data-t="hedge"], nav.ptabs [data-t="hedge"]'), panel = /Amazonian sorcery/.test((document.getElementById('work') || {}).textContent || '');
+      const c = getCheck('r411:cast'), sum = c.score.reduce((t, x) => t + x.v, 0);
+      const o = c.outcome(12, { botch: false, die: { botches: 0 } }), f = c.outcome(8, { botch: false }), bo = c.outcome(0, { botch: true, die: { botches: 2 } });
+      return { tab, panel, sum, ef: c.ef, nb: c.nb, o: o.text, oc: o.cls, f: (f.actions || []).map(a => a.act).join(), bo: (bo.actions || []).map(a => a.act + a.n).join() };
+    });
+    check(tag + 'Amazon Play: Hedge tab and panel; casting score Com + Alala + Soma = 14 against level 10', pl.tab && pl.panel && pl.sum === 14 && pl.ef === 10, JSON.stringify(pl));
+    check(tag + 'Amazon Play: success gives aiming (12 – 10 + Finesse 2 = 4, misses at 9), resistance 6 + 2 + 3 = 11; failure costs Fatigue; botch records Warping', /Aiming 4: misses \(Ease Factor 9\)/.test(pl.o) && /resists against 11/.test(pl.o) && pl.f === 'fat' && /warp2/.test(pl.bo), JSON.stringify(pl));
+    const rite = await p.evaluate(() => {
+      XP().a411sp = 'u'; XP().a411v = 'Pa'; XP().a411c = 'Zo'; XP().a411lvl = 35; XP().a411r = 'Personal'; XP().a411d = 'Month'; XP().a411rite = true; XP().a411req = 'So';
+      P().aura = Object.assign(P().aura || {}, { realm: 'Magic', lvl: 2 });
+      const c = getCheck('r411:cast'), o = c.outcome(40, { botch: false });
+      XP().a411asst = 6; const c2 = getCheck('r411:cast');
+      return { blocked: c.blocked, nb: c.nb, acts: (o.actions || []).map(a => a.act + a.n).join(), ok2: !c2.blocked };
+    });
+    check(tag + 'Amazon Play: a magnitude 7 rite needs Cult Lore 7, botches on 7 + aura 2 dice, costs 4 long-term Fatigue and Warping on herself', /Cult Lore 7/.test(rite.blocked || '') && rite.nb === 9 && /fat4/.test(rite.acts) && /warp6/.test(rite.acts) && rite.ok2, JSON.stringify(rite));
+    const sick = await p.evaluate(() => { const w0 = warpPoints(st); XP().a411sick = 2; applyAction({ act: 'a411sick', res: 'over' }); return { tally: st.amz.over, w: warpPoints(st) - w0 }; });
+    check(tag + 'Amazon Play: overcoming the Sacred Sickness adds the episode to the tally (at least 2)', sick.tally >= 2 && sick.w >= 0, JSON.stringify(sick));
+    /* hostile saved record */
+    const hs = await p.evaluate(() => { const s = migrate({ type: 'companion', amz: { arts: { __proto__: { x: 1 }, Al: '<b>9</b>', constructor: 5 }, spells: [{ n: '<img src=x onerror=alert(1)>', v: 'constructor', c: '__proto__', lvl: 'x', r: '<i>', d: 9, rite: 'yes', req: 'toString', bi: 99 }, 'str', null], sc: { c: 'Zz', xp: -5 }, aura: '<b>', over: {}, succ: [] } }); const a = s.amz; return JSON.stringify({ arts: Object.keys(a.arts).length, sp: a.spells.length, v: a.spells[0].v, c: a.spells[0].c, rite: a.spells[0].rite, req: a.spells[0].req, bi: a.spells[0].bi, sc: a.sc, aura: a.aura, o: a.over, p: ({}).x }); });
+    check(tag + 'Amazon: a hostile saved record is cleaned', hs === '{"arts":8,"sp":1,"v":"Al","c":"Ap","rite":false,"req":"","bi":-1,"sc":{"c":"","xp":0},"aura":1,"o":0}', hs);
+    check(tag + 'Amazon: no errors', errs.length === 0, errs.join(' | '));
+  } finally { await browser.close(); }
+}
+async function f41110Checks(url, tag) {
+  const { chromium } = require('playwright');
+  const browser = await chromium.launch();
+  try {
+    const { p, errs } = await pageFor(browser, url, tag);
+    await enter(p);
+    check(tag + '4.11.1.0 module present', await p.evaluate(() => !!document.getElementById('v4.11.1.0')));
+    /* RM p. 83 Virtues and their grants; Ability pages (RM pp. 96-104; Summon Animals DE p. 171) */
+    const vg = await p.evaluate(() => {
+      const N7 = ['Sjonhverfing', 'Spadomur', 'Storm’s Eye', 'Threads of Fate', 'Valgaldrar', 'Wildfire', 'Winter’s Breath'];
+      const vf = N7.map(n => { const v = VF_BY[n]; return v && v.kind === 'V' && v.sz === 'Ma' && v.type === 'Supernatural' && v.p === 83 && v.src === 'RM'; });
+      const gr = N7.map(n => { const s = blankState('companion'); s.vf.push({ n, kind: 'V' }); const g = amGrants(s).find(x => x.by === n); return !!g && g.ab === n && g.xp === 5; });
+      const off = (() => { const s = blankState('companion'); s.vf.push({ n: 'Wildfire', kind: 'V' }); s.booksOff = ['RM']; return amGrants(s).some(x => x.by === 'Wildfire'); })();
+      const pg = N7.map(n => ABIL_INFO[n].src + ' ' + ABIL_INFO[n].p).join(', ') + ', ' + ABIL_INFO['Summon Animals'].src + ' ' + ABIL_INFO['Summon Animals'].p;
+      return { vf: vf.every(Boolean), gr: gr.every(Boolean), off, pg };
+    });
+    check(tag + 'RM p. 83: seven new Major Supernatural Virtues, each granting its Ability at 1 (not with the book off)', vg.vf && vg.gr && !vg.off, JSON.stringify(vg));
+    check(tag + 'Muspelli Ability pages RM 96-104; Summon Animals cites the DE p. 171', vg.pg === 'RM 96, RM 97, RM 98, RM 100, RM 102, RM 103, RM 104, ArM5 171', vg.pg);
+    /* a sorceress (Int 1, Com 2, Alala 6, Soma 6, Spellcraft 1, Finesse 2) with a Soma scepter of 6 */
+    const sc = await p.evaluate(async () => {
+      const m = document.getElementById('menu'); m && (m.hidden = true, document.body.classList.remove('menu-open'));
+      localStorage.setItem('am-tip-seal', '1'); const t = document.getElementById('am-seal-tip'); t && t.remove();
+      localStorage.removeItem('am-optrules');
+      st = blankState('companion'); st.ages.age = 24; st.ages.apprentAt = 9; st.ages.post = 0;
+      st.vf.push({ n: 'The Gift', kind: 'V' }, { n: 'Amazon Sorceress', kind: 'V' });
+      st.chars.Com = 2; st.chars.Int = 1;
+      st.abil.push({ n: 'Amazonian Chant', prm: '', sp: '', xp: 0, free: 30 }, { n: 'Amazonian Spellcraft', prm: '', sp: '', xp: 0, free: 5 }, { n: 'Amazonian Cult Lore', prm: '', sp: '', xp: 0, free: 5 }, { n: 'Finesse', prm: '', sp: '', xp: 0, free: 15 });
+      st = migrate(st); Object.assign(st.amz.arts, { Al: 21, Ma: 6, Pa: 6, Ap: 6, Ka: 6, Nu: 1, So: 21, Zo: 6 }); st.amz.sc = { c: 'So', xp: 21 };
+      st.amz.spells.push({ n: 'IncX', v: 'Al', c: 'So', lvl: 20, r: 'Personal', d: 'Momentary', rite: false, req: '', notes: '', ref: '', bi: -1 },
+        { n: 'RiteX', v: 'Al', c: 'So', lvl: 20, r: 'Personal', d: 'Month', rite: true, req: 'Ka', notes: '', ref: '', bi: -1 });
+      setMode('play'); P().tab = 'hedge'; renderPlay(); await new Promise(z => setTimeout(z, 300));
+      const tt = () => { const c = checks(st).find(c => /No spell above its Temple Total/.test(c.t)); return c ? c.t : ''; };
+      const aim = () => { XP().a411sp = 'u'; XP().a411v = 'Al'; XP().a411c = 'So'; XP().a411lvl = 10; XP().a411r = 'Seen Stranger'; XP().a411d = 'Momentary'; XP().a411rite = false; XP().a411def = 0;
+        const c = getCheck('r411:cast'), o = c.outcome(20, { botch: false, die: { botches: 0 } }); return { note: c.notes[0].t, out: o.text }; };
+      const r = { tt0: tt(), aim0: aim(), def: [amOpt('amzScepTT'), amOpt('amzScepAimOnce')] };
+      localStorage.setItem('am-optrules', JSON.stringify({ amzScepTT: true, amzScepAimOnce: true }));
+      Object.assign(r, { tt1: tt(), aim1: aim(), on: [amOpt('amzScepTT'), amOpt('amzScepAimOnce')] });
+      XP().a411rite = true; XP().a411lvl = 45; XP().a411d = 'Month'; XP().a411req = 'Ka';
+      r.rite = getCheck('r411:cast').notes.map(n => n.t).join(' ');
+      r.sick = getCheck('r411:sick').outcome(5, { opp: { total: 5 } });
+      localStorage.removeItem('am-optrules');
+      return r;
+    });
+    check(tag + 'Scepter: Temple Total 21 for learning the incantation, 15 for the rite (RM p. 28); optional rule adds it to the rite too', /RiteX/.test(sc.tt0) && !/IncX/.test(sc.tt0) && !/RiteX/.test(sc.tt1), JSON.stringify([sc.tt0, sc.tt1]));
+    check(tag + 'Scepter aiming: 20 – 10 + Finesse 2 + scepter 6 = 18 as printed; 12 with “count it once”', /Aiming 18:/.test(sc.aim0.out) && /scepter \+6 again/.test(sc.aim0.note) && /Aiming 12:/.test(sc.aim1.out) && !/again/.test(sc.aim1.note), JSON.stringify([sc.aim0, sc.aim1]));
+    check(tag + 'Scepter optional rules registered, off by default', sc.def.join() === 'false,false' && sc.on.join() === 'true,true', JSON.stringify([sc.def, sc.on]));
+    check(tag + 'Rite Fatigue explains rounding (RM p. 26); a Sickness tie is overcome, citing DE p. 228', /lose 5 long-term Fatigue levels .*above the 8th magnitude she falls unconscious/.test(sc.rite) && sc.sick.cls === 'ok' && /DE p\. 228/.test(sc.sick.text), JSON.stringify([sc.rite.slice(0, 400), sc.sick.text]));
+    check(tag + '4.11.1.0: no errors', errs.length === 0, errs.join(' | '));
+  } finally { await browser.close(); }
+}
+async function f41120Checks(url, tag) {
+  const { chromium } = require('playwright');
+  const browser = await chromium.launch();
+  try {
+    const { p, errs } = await pageFor(browser, url, tag);
+    await enter(p);
+    check(tag + '4.11.2.0 module present', await p.evaluate(() => !!document.getElementById('v4.11.2.0')));
+    const r = await p.evaluate(async () => {
+      const m = document.getElementById('menu'); m && (m.hidden = true, document.body.classList.remove('menu-open'));
+      localStorage.setItem('am-tip-seal', '1'); const t = document.getElementById('am-seal-tip'); t && t.remove();
+      localStorage.removeItem('am-optrules');
+      const wait = ms => new Promise(z => setTimeout(z, ms));
+      const sum = c => c.score.reduce((a, x) => a + x.v, 0) + (c.post || []).reduce((a, x) => a + (x.v || 0), 0);
+      const ab = (n, free, prm = '') => ({ n, prm, sp: '', xp: 0, free });
+      const R = {};
+      /* audit fixes: rite tie (RM p. 25), Magic Aura Temple (RM p. 19), Three Heads (RM p. 83) */
+      st = blankState('companion'); st.vf.push({ n: 'The Gift', kind: 'V' }, { n: 'Amazon Sorceress', kind: 'V' });
+      st.abil.push(ab('Amazonian Chant', 30), ab('Amazonian Cult Lore', 75)); st = migrate(st);
+      setMode('play'); P().tab = 'hedge'; renderPlay(); await wait(200);
+      Object.assign(XP(), { a411sp: 'u', a411v: 'Al', a411c: 'So', a411lvl: 20, a411r: 'Personal', a411d: 'Month', a411rite: true, a411req: 'Ka', a411asst: 0, a411def: 0 });
+      const rc = getCheck('r411:cast'); R.rite = [rc.outcome(20, { botch: false }).cls, rc.outcome(21, { botch: false }).cls];
+      XP().a411rite = false; XP().a411d = 'Momentary'; XP().a411req = ''; R.inc = getCheck('r411:cast').outcome(20, { botch: false }).cls;
+      st.amz.aura = 1; st.vf.push({ n: 'Magic Aura Temple', kind: 'F' }); renderAll(); R.temple = [st.amz.aura, st.amz.mat];
+      st.amz.aura = 2; renderAll(); R.temple.push(st.amz.aura); st.vf = st.vf.filter(v => v.n !== 'Magic Aura Temple'); st.amz.aura = 3; renderAll(); R.temple.push(st.amz.aura, st.amz.mat);
+      let s = blankState('companion'); s.vf.push({ n: 'Appearance — Three Heads', kind: 'V' }); s = migrate(s);
+      const th = VF_BY['Horrifying Appearance — Three Heads'];
+      R.three = [s.vf[0].n, s.vf[0].kind, th.kind, th.sz, th.type, th.p, !VF_BY['Appearance — Three Heads']].join('|');
+      /* Kotkill Ulfsbrodir (RM pp. 87, 90-91) */
+      s = blankState('companion'); s.ages.age = 25; s.ages.apprentAt = 10; s.ages.post = 8;
+      ['The Gift', 'Muspelli', 'Large', 'Mute', 'Clumsy'].forEach(n => s.vf.push({ n, kind: VF_BY[n].kind }));
+      Object.assign(s.chars, { Int: 0, Per: 0, Pre: -1, Com: 0, Str: 1, Sta: 3, Dex: 1, Qik: 0 });
+      s.abil.push(ab('Shapeshifter', 140), ab('Summon Animals', 5), ab('Winter’s Breath', 5), ab('Animal Ken', 5), ab('Storm’s Eye', 5), ab('Wildfire', 5), ab('Penetration', 15), ab('Brawl', 15), ab('Organization Lore', 15, 'Muspelli'), ab('Faerie Lore', 5));
+      st = migrate(s); Object.assign(st.mus, { pat: 'Nidhogg & Fenrir', ally: 0, q: ['Teeth', 'Thick Fur/Thick Scales'] }); st.mus.des.Dex = 1; st.mus.des.Qik = 1; st.mus.gan.has = true;
+      setMode('build'); renderAll(); await wait(200);
+      R.block = !!document.getElementById('mus-build');
+      R.checks = checks(st).filter(c => /Muspelli|etin|favored|found at/i.test(c.t)).map(c => c.ok).join();
+      R.pools = budget(st).pools.filter(x => /Muspelli|Later life/.test(x[0])).map(x => x[1]).join();
+      R.grant = [superGranted(st, st.abil.find(a => a.n === 'Animal Ken')), superGranted(st, st.abil.find(a => a.n === 'Wildfire')), [...creationGrants(st).cats].sort().join('+')].join();
+      R.human = ['Str', 'Sta', 'Dex', 'Qik'].map(k => charEff(st)[k]).join(' ') + ' ' + sizeOf(st) + ' ' + has(st, 'Clumsy');
+      setMode('play'); P().tab = 'hedge'; P().aura = { realm: 'Magic', lvl: 2, regio: false }; P().misc = 0; P().fat = 0; renderPlay(); await wait(200);
+      const chip = () => document.querySelector('[data-m412=etin]');
+      R.chip0 = chip() && chip().textContent; chip().click(); await wait(150); R.chip1 = chip() && chip().textContent;
+      R.giant = ['Str', 'Sta', 'Dex', 'Qik'].map(k => charEff(st)[k]).join(' ') + ' ' + sizeOf(st) + ' ' + has(st, 'Clumsy') + ' ' + soakOf(st, charEff(st)).soak;
+      R.social = getCheck('char:Pre').post.some(x => x.v === -6);
+      Object.assign(XP(), { m412ab: 'Shapeshifter', m412base: 9, m412r: 'Voice', m412d: 'Moon', m412t: 'Group', m412mag: 1, m412hm: 'auto', m412on: 'auto', m412bl: 'wound', m412li: 'auto', m412vis: 0, m412ta: 0 });
+      let c = getCheck('r412:ut'); R.ut = [c.ef, sum(c), c.blocked || '', c.outcome(34, { botch: false }).cls].join();
+      R.def = (hedgeDefenses().list.find(x => x[0] === 'Shapeshifter') || [])[2];
+      /* gathering: Sta 4 + 7 + simple die 3 = 14 → 5 points (RM p. 91) */
+      st.play.m412.ut = { on: true, done: false, n: '', ab: 'Shapeshifter', ef: 30, acc: 0, hrs: 0, pen: 0, pawns: 0 };
+      const rd = rollDie; window.rollDie = (k, n) => k === 'simple' ? { kind: k, faces: [3], value: 3 } : rd(k, n);
+      renderAll(); await wait(100); document.querySelector('[data-m412=gather]').click(); await wait(100); window.rollDie = rd;
+      R.gather = st.play.m412.ut.acc;
+      /* ending early: 8 of 30 → 22 short → 3 botches, 3 Warping Points (RM p. 91) */
+      const w0 = warpPoints(st); st.play.m412.ut.acc = 8; renderAll(); await wait(100); document.querySelector('[data-m412=end]').click(); await wait(100);
+      R.short = [warpPoints(st) - w0, P().wpGained, st.play.m412.ut.on].join();
+      c = getCheck('r412:heipt'); R.heipt = [c.opp.base === warpingScore(st) + 3 + 2, c.score.map(x => x.l).join('+'), c.outcome(c.opp.base, { botch: false, opp: { total: c.opp.base } }).cls].join();
+      /* Gleipnir (RM p. 86): 1 (0) − 2 → 0 (3); 1 (0) + 4 → 1 (4) */
+      st.mus.heipt = 5; applyAction({ act: 'a412gipt', n: 2 }); R.gl = [st.mus.heipt];
+      st.mus.heipt = 5; applyAction({ act: 'a412gleip', n: 2 }); R.gl.push(st.mus.heipt);
+      c = getCheck('abil:' + st.abil.findIndex(a => a.n === 'Summon Animals')); R.gl.push(/cannot be used/.test(c.blocked || ''));
+      st.mus.heipt = 0;
+      /* the hourly Deprivation roll, its toll and reverting (RM p. 84) */
+      P().w.M = 0; st.play.m412.hrs = 2; c = getCheck('r412:dep'); R.dep = [c.ef, sum(c)];
+      applyAction({ act: 'a412hr', ok: 0 }); applyAction({ act: 'a412hr', ok: 0 }); const f0 = P().fat; chip().click(); await wait(150);
+      R.dep.push(P().fat - f0, charEff(st).Str, has(st, 'Clumsy'), chip().textContent);
+      /* the PDF sheet shows the human form */
+      st.play.m412.etin = true; const B2 = window.buildSheetPdf2; let seen = ''; window.buildSheetPdf2 = async () => { seen = charEff(st).Str + '/' + sizeOf(st); return new Uint8Array(1); };
+      try { await sheetBytes(st); } catch (e) { seen = 'ERR ' + e.message; } window.buildSheetPdf2 = B2; R.pdf = seen + ' ' + charEff(st).Str; st.play.m412.etin = false;
+      /* summoning (RM pp. 93-94) */
+      XP().m412sp = 'sac'; XP().m412ta = 0; R.sum = [/aura of 3/.test(getCheck('r412:summon').blocked)]; XP().m412ta = 1; c = getCheck('r412:summon'); R.sum.push(c.blocked || c.ef, sum(c), 15 - warpingScore(st));
+      /* no bleed: an Amazon does not get the Muspelli Abilities free; no folk-witch section for a Muspelli */
+      let a = blankState('companion'); a.vf.push({ n: 'The Gift', kind: 'V' }, { n: 'Amazon Sorceress', kind: 'V' }); a.abil.push(ab('Sjonhverfing', 0)); a.abil[0].xp = 5; a = migrate(a);
+      R.bleed = [superGranted(a, a.abil.find(x => x.n === 'Sjonhverfing')), folkPowers().length, !!VF_BY['Lesser Craft Magic']].join();
+      /* hostile saved data */
+      let h = blankState('companion'); h.mus = { pat: '<b>', ally: 7, des: { Str: 99 }, q: ['x', 'Teeth'], heipt: -5, store: [{ n: 5, ab: 'Nope', ef: 1e9 }, 'bad'] }; h.play = { m412: { etin: 'yes', hrs: 1e6, tollW: 'Z', ut: { ab: 'X', ef: -4 } } }; h = migrate(h);
+      R.hostile = [h.mus.pat, h.mus.ally, h.mus.des.Str, h.mus.q.join('/'), h.mus.heipt, h.mus.store.length, h.mus.store[0].ab, h.mus.store[0].ef, h.play.m412.etin, h.play.m412.hrs, h.play.m412.tollW, h.play.m412.ut.ef].join('|');
+      R.opts = ['musGleipDef', 'musGatherNoPen', 'musHeiptAuraLore'].map(k => amOpt(k)).join();
+      return R;
+    });
+    check(tag + 'Rite at exactly its level fails, one higher works; an incantation at its level works (RM p. 25)', r.rite.join() === 'fail,ok' && r.inc === 'ok', JSON.stringify([r.rite, r.inc]));
+    check(tag + 'Magic Aura Temple raises the aura to 3 once, keeps a later change, and resets to 1 when removed (RM p. 19)', r.temple.join() === '3,true,2,1,false', JSON.stringify(r.temple));
+    check(tag + 'Horrifying Appearance — Three Heads: Major Supernatural Flaw, p. 83; saved records converted', r.three === 'Horrifying Appearance — Three Heads|F|F|Ma|Supernatural|83|true', r.three);
+    check(tag + 'Muspelli block, creation checks and pools (5 yr later life 75, season 5, apprenticeship 240, 8 yr × 15)', r.block && r.checks === 'true,true,true,true,true,true' && r.pools === '75,5,240,120', JSON.stringify([r.block, r.checks, r.pools]));
+    check(tag + 'Favored powers need no Virtue; Muspelli get Academic and Arcane access', r.grant === 'true,true,Academic+Arcane', r.grant);
+    check(tag + 'Kotkill: human Str +1 Sta +3 Dex +1 Qik 0, Size +1, Clumsy; etin-mod +4 +4 +2 0, Size +3, no Clumsy, Soak 8 (RM pp. 83-84, 87)', r.human === '1 3 1 0 1 true' && r.giant === '4 4 2 0 3 false 8' && r.chip0 === 'Human form' && r.chip1 === 'Etin-mod' && r.social, JSON.stringify([r.human, r.giant, r.chip0, r.chip1, r.social]));
+    check(tag + 'Kotkill utiseta: Ease Factor 30; 4 + 7 × 3 + aura 2 = 27 before the die; 34 succeeds (RM pp. 90-91)', r.ut === '30,27,,ok', r.ut);
+    check(tag + 'Gathering 14 gives 5 points; ending 22 short gives 3 Warping Points (RM p. 91)', r.gather === 5 && r.short === '3,3,false', JSON.stringify([r.gather, r.short]));
+    check(tag + 'Heipt: Stamina + Faerie Lore against Warping Score + points + aura; a tie avoids it (RM pp. 85-86)', r.heipt === 'true,Stamina+Faerie Lore,ok', r.heipt);
+    check(tag + 'Gleipnir: gipt 5 → 3, gleipnir 5 → 9; an Ability at 0 or less cannot be used (RM pp. 85-86)', r.gl.join() === '3,9,true', JSON.stringify(r.gl));
+    check(tag + 'Defense doubled in the etin-mod (Shapeshifter 7 × 2); Deprivation EF 3 + 2; two failures give 2 long-term Fatigue on reverting', r.def === 14 && r.dep.join() === '5,4,2,1,true,Human form', JSON.stringify([r.def, r.dep]));
+    check(tag + 'PDF sheet uses the human form', r.pdf === '1/1 4', r.pdf);
+    check(tag + 'Summoning needs a Magic aura of 3 with alignment; sacrifice EF 15 − Warping Score; Int 0 + Muspelli Lore 2 + aura 2', r.sum[0] === true && r.sum[1] === r.sum[3] && r.sum[2] === 4, JSON.stringify(r.sum));
+    check(tag + 'No bleed: Amazon gets no free Sjonhverfing; no folk powers for a Muspelli; Lesser Craft Magic listed', r.bleed === 'false,0,true', r.bleed);
+    check(tag + 'Hostile saved data cleaned', r.hostile === '|0|3|/Teeth|0|1||999|false|99||0', r.hostile);
+    check(tag + 'Three Muspelli optional rules registered, off by default', r.opts === 'false,false,false', r.opts);
+    check(tag + '4.11.2.0: no errors', errs.length === 0, errs.join(' | '));
+  } finally { await browser.close(); }
+}
+async function f41130Checks(url, tag) {
+  const { chromium } = require('playwright');
+  const browser = await chromium.launch();
+  try {
+    const { p, errs } = await pageFor(browser, url, tag);
+    await enter(p);
+    check(tag + '4.11.3.0 module present', await p.evaluate(() => !!document.getElementById('v4.11.3.0')));
+    const r = await p.evaluate(async () => {
+      const m = document.getElementById('menu'); m && (m.hidden = true, document.body.classList.remove('menu-open'));
+      localStorage.setItem('am-tip-seal', '1'); const t = document.getElementById('am-seal-tip'); t && t.remove();
+      localStorage.removeItem('am-optrules');
+      const wait = ms => new Promise(z => setTimeout(z, ms));
+      const sum = c => c.score.reduce((a, x) => a + x.v, 0) + (c.post || []).reduce((a, x) => a + (x.v || 0), 0);
+      const use = e => { st = e; P().sea = null; return e; };
+      const plan = (e, o) => { use(e); Object.assign(SP(), o); return seaPlan(e); };
+      const parts = (pl, re) => (pl.parts || []).filter(x => re.test(x.l)).map(x => `${x.l.split(':')[0]}=${x.v}`).join('|');
+      const row = (c, n) => { const w = c.rows.find(x => x.n === n); return w ? [w.init, w.atk, w.dfn, w.dam].join('/') : 'none'; };
+      const o = {};
+      /* Virtues and books */
+      o.vf = ['Potent Sorcery', 'Known Wizard', 'Greater Magical Defenses', 'No Magical Defenses'].map(n => { const v = VF_BY[n]; return `${v.kind}${v.sz}${v.src}${v.p}${(v.alt || []).join()}`; }).join(' ');
+      o.alt = [vfSrcOn({ booksOff: ['RM'] }, VF_BY['Greater Magical Defenses']), vfSrcOn({ booksOff: ['RM', 'HMRE'] }, VF_BY['Greater Magical Defenses']), vfSrcOn({ booksOff: ['RM'] }, VF_BY['Known Wizard'])].join();
+      /* Polemusa (RM p. 20) */
+      const po = use(amRmSample('s:polemusa')), cp = combat(po, charEff(po));
+      o.po = [row(cp, 'Labrys & Pelta shield'), row(cp, 'Scythian Bow'), row(cp, 'Fist'), soakOf(po, charEff(po)).soak, cp.enc, checks(po).filter(c => !c.ok).length].join(' ');
+      /* Klymene (RM p. 21) */
+      const kl = use(amRmSample('s:klymene')), ck = combat(kl, charEff(kl));
+      o.klCast = kl.amz.spells.map((s, i) => { XP().a411sp = String(i); return sum(getCheck('r411:cast')); }).join();
+      o.kl = [soakOf(kl, charEff(kl)).soak, ck.enc, row(ck, 'Dagger'), amAmz.sum(kl)].join(' ');
+      o.klBad = checks(kl).filter(c => !c.ok).map(c => /Story Flaw/.test(c.t) ? 'story' : /Affinity/.test(c.t) ? 'affinity' : c.t.slice(0, 40)).join();
+      /* the Knight no longer counts his readied weapons and worn armor twice */
+      const kn = use(AMSAMPLE.make('s:knight', 'companion')); o.knight = [combat(kn, charEff(kn)).enc, kn.inv.filter(i => i.cat === 'weapon' || i.cat === 'armor').length].join();
+      /* Amazon defenses in Play, Greater and No Magical Defenses */
+      use(amRmSample('s:klymene'));
+      o.def = hedgeDefenses().list.map(x => x[2]).join();
+      st.vf.push({ n: 'Greater Magical Defenses', kind: 'V' }); o.defG = hedgeDefenses().list.map(x => x[2]).join() + '|' + amDefTxt(st, 6, 'x').slice(0, 2); st.vf.pop();
+      st.vf.push({ n: 'No Magical Defenses', kind: 'F' }); o.defN = [hedgeDefenses().none, hedgeDefenses().list.length, /none/.test(amDefTxt(st, 6, 'x'))].join(); st.vf.pop();
+      XP().m413mag = 2; const im = getCheck('r413:immov'); o.immov = [sum(im), im.ef, !!getCheck('r413:form').blocked].join();
+      XP().m413mag = 3; o.veil = getCheck('r413:veil').ef;
+      /* learning a Supernatural Ability (RM pp. 7, 9) */
+      o.learnAmz = parts(plan(amRmSample('s:klymene'), { act: 'teacher', tgt: 'ab:Second Sight' }), /Supernatural|Opened|Favored/);
+      const mu = blankState('companion'); mu.vf.push({ n: 'The Gift', kind: 'V' }, { n: 'Muspelli', kind: 'V' }); mu.mus = Object.assign(mu.mus || {}, { pat: 'Gymir' }); mu.abil.push({ n: 'Storm’s Eye', prm: '', sp: '', xp: 30, free: 0 });
+      o.learnFav = parts(plan(mu, { act: 'teacher', tgt: 'ab:Wildfire' }), /Supernatural|Opened|Favored/);
+      o.learnNon = parts(plan(mu, { act: 'teacher', tgt: 'ab:Second Sight' }), /Supernatural|Opened|Favored/);
+      localStorage.setItem('am-optrules', JSON.stringify({ rmFavMin15: true }));
+      o.learnFavOpt = parts(plan(mu, { act: 'teacher', tgt: 'ab:Wildfire' }), /Supernatural|Opened|Favored/);
+      localStorage.removeItem('am-optrules');
+      const mg = blankState('magus'); mg.abil.push({ n: 'Second Sight', prm: '', sp: '', xp: 15, free: 0 });
+      o.learnMagus = parts(plan(mg, { act: 'teacher', tgt: 'ab:Dowsing' }), /Supernatural|Opened|Hermetic/);
+      const co = blankState('companion'); co.abil.push({ n: 'Second Sight', prm: '', sp: '', xp: 15, free: 0 });
+      o.learnComp = parts(plan(co, { act: 'teacher', tgt: 'ab:Dowsing' }), /Supernatural|Opened/);
+      /* Hermetic Opening of an already Opened Gift: +30 (RM p. 6) */
+      const mx = blankState('magus'); mx.lab = Object.assign(mx.lab || {}, { kind: 'standard', aura: 3 });
+      const op1 = plan(mx, { act: 'openarts', apSup: 2, apSize: '', apOpen: false }), op2 = plan(mx, { act: 'openarts', apSup: 2, apSize: '', apOpen: true });
+      const txt = pl => (pl.why || []).concat(pl.lines || []).join(' ');
+      o.open30 = [/reach 10\b|against 10\b/.test(txt(op1)), /reach 40\b|against 40\b/.test(txt(op2)), /RM p\. 6/.test(txt(op2))].join();
+      /* Amazon Seasons: contemplation, Symbolic Understanding, Opening, the activity list */
+      const k2 = amRmSample('s:klymene'); k2.amz.aura = 3;
+      const ct = plan(k2, { act: 'amzcont', tgt: 'amz:Zo' }); const z0 = amAmz.xp(k2, 'Zo'); ct.apply(k2);
+      o.cont = [ct.ok, ct.gain, amAmz.xp(k2, 'Zo') - z0, amAmz.art(k2, 'Zo')].join();
+      const a0 = amAmz.xp(k2, 'Al'), p0 = amAmz.xp(k2, 'Pa'), su = plan(k2, { act: 'amzcont', tgt: 'amz:Ma' }); su.apply(k2);
+      o.su = [amAmz.xp(k2, 'Al') - a0, amAmz.xp(k2, 'Pa') - p0].join();
+      const c0 = plan(k2, { act: 'amzcont', tgt: 'amz:So' }); const so0 = amAmz.xp(k2, 'So'); c0.apply(k2); o.suCon = amAmz.xp(k2, 'Al') - a0 - 1;
+      o.bookArt = plan(k2, { act: 'book', tgt: 'amz:Al' }).ok;
+      o.bookArc = plan(k2, { act: 'book', tgt: 'ab:Amazonian Cult Lore' }).ok;
+      o.amzOpen = (() => { const a = plan(k2, { act: 'openarts', who: 'Penthe', oSum: 2, oMi: '1', oMa: '', oOpen: false }), b = plan(k2, { act: 'openarts', oSum: 9, oMi: '', oMa: '', oOpen: false }); return [a.ok, /Opening Ease Factor 8/.test(a.lines.join()), /lost/.test(a.lines.join()), b.ok].join(); })();
+      o.acts = ['amzcont', 'openarts', 'vis'].map(a => amSeaActVis(a)).join() + '|' + (use(blankState('companion')), ['amzcont', 'openarts'].map(a => amSeaActVis(a)).join());
+      /* Martial Connection to Magic (RM p. 18) */
+      const pm = amRmSample('s:polemusa'); pm.vf.push({ n: 'Martial Connection to Magic', kind: 'V' });
+      const fin = () => (pm.abil.find(a => a.n === 'Finesse') || {}).pxp || 0, swp = () => pm.abil.find(a => a.n === 'Single Weapon').pxp || 0;
+      plan(pm, { act: 'practice', tgt: 'ab:Single Weapon', sq: 4 }).apply(pm); const f1 = fin(), s1 = swp();
+      plan(pm, { act: 'practice', tgt: 'ab:Finesse', sq: 4 }).apply(pm);
+      o.mc = [f1, s1, swp() - s1].join();
+      /* Initiations (RM pp. 30-31) */
+      use(amRmSample('s:klymene')); Object.assign(XP(), { m413ini: 'lg', m413isb: 3, m413irisk: 2, m413iok: -1 });
+      const sc = getCheck('r413:script'); o.script = [sum(sc), sc.ef, !!getCheck('r413:init').blocked].join();
+      XP().m413iok = 3; const ic = getCheck('r413:init'); o.init = [sum(ic), ic.ef, ic.outcome(30).cls, ic.outcome(29).cls].join();
+      applyAction({ act: 'a413grant', k: 'ch' }); o.grant = [has(st, 'The Centaur’s Heart'), XP().m413iok].join();
+      /* Opening Ease Factor (RM p. 6) */
+      o.oef = [amOpenEFof(3, '1, 3', '2', false).ef, amOpenEFof(0, '', '', true).ef, amOpenEFof(0, '0', '0', false).ef].join();
+      /* Potent Sorcery (RM p. 11) */
+      const ps = use(blankState('companion')); ps.vf.push({ n: 'Potent Sorcery', kind: 'V' }); ps.abil.push({ n: 'Second Sight', prm: '', sp: '', xp: 15, free: 0 });
+      const id = 'abil:' + ps.abil.findIndex(a => a.n === 'Second Sight'); P().sel = id;
+      const b0 = sum(getCheck(id)); XP().m413ps = true; XP().m413psb = 2; const b1 = sum(getCheck(id)); XP().m413psb = 0; const b2 = sum(getCheck(id));
+      const ath = 'abil:' + ps.abil.length; ps.abil.push({ n: 'Athletics', prm: '', sp: '', xp: 15, free: 0 }); const b3 = getCheck(ath); XP().m413ps = false;
+      o.ps = [b1 - b0, b2 - b0, b3 ? (b3.post || []).some(x => /Potent/.test(x.l)) : 'none', /Potent Sorcery/.test(rollMods(getCheck(id)) || '')].join();
+      ps.vf.push({ n: 'Potent Sorcery', kind: 'V' }); o.psDup = checks(ps).some(c => /only one version/.test(c.t) && !c.ok);
+      /* Lesser Craft Magic (RM pp. 11-12): Sta 2 + Ability 4 + Shape and Material capped at 4 */
+      const lc = use(blankState('companion')); lc.vf.push({ n: 'Lesser Craft Magic', kind: 'V' }); lc.abil.push({ n: 'Second Sight', prm: '', sp: '', xp: 50, free: 0 }); lc.chars.Sta = 2;
+      Object.assign(XP(), { m413lab: 'Second Sight', m413lch: 'Sta', m413llv: 10, m413lvp: 2, m413lsm: 6 });
+      const l1 = getCheck('r413:lcm'); o.lcm = [sum(l1), l1.ef, l1.outcome(10).cls, l1.outcome(9).cls].join();
+      XP().m413llv = 15; const bl1 = !!getCheck('r413:lcm').blocked; XP().m413llv = 10; XP().m413lvp = 5; o.lcmBlk = [bl1, !!getCheck('r413:lcm').blocked].join();
+      /* finding vis (RM pp. 10-11) */
+      XP().m413vp = 4; o.vis = [getCheck('r413:vsens').ef, !!getCheck('r413:vsens').blocked, getCheck('r413:vobj').ef, getCheck('r413:vwhere').ef].join();
+      /* Muspelli and the Hermetic Virtues Rival Magic allows (RM p. 12) */
+      const mh = blankState('companion'); mh.vf.push({ n: 'The Gift', kind: 'V' }, { n: 'Muspelli', kind: 'V' }, { n: 'Gentle Gift', kind: 'V' }); mh.mus = Object.assign(mh.mus || {}, { pat: 'Gymir' });
+      const herm = e => checks(e).find(c => /RM p\. 12/.test(c.t) && /Hermetic Virtues/.test(c.t));
+      const h1 = herm(mh); mh.vf.push({ n: 'Fast Caster', kind: 'V' }); const h2 = herm(mh);
+      o.herm = [h1 && h1.ok, h2 && !h2.ok && /Fast Caster/.test(h2.t)].join();
+      /* Aura Warping: rival wizards draw on the Magic Realm (RM p. 10) */
+      const yw = e => { use(e); const s = seaOf(e); Object.assign(s, { awLvl: 8, awRealm: 'Magic', awTime: 'always' }); return seaYearEndHtml(s.year); };
+      const hc = yw(blankState('companion')), hk = yw(amRmSample('s:klymene')), hm = yw(blankState('magus'));
+      const same = h => /none: his magic comes from the same realm/.test(h);
+      o.warp = [/— 2 a year/.test(hc), same(hc), same(hk), same(hm)].join();
+      /* weapons and armor (RM pp. 20-21) */
+      o.weap = ['Labrys', 'Sagaris', 'Pelta', 'Scythian Bow'].map(n => { const w = WEAPON_BY[n]; return [w.ab, w.init, w.atk, w.dfn, w.dam, w.str, w.load, w.range, INV_WCOST[n]].join('/'); }).join(' ');
+      o.armor = JSON.stringify(ARMOR['Amazonian Armor']) + INV_ACOST['Amazonian Armor'];
+      /* hostile saved data */
+      const hs = migrate(JSON.parse(JSON.stringify(Object.assign(blankState('companion'), { amz: { arts: {}, pxp: { Al: 'x', Zz: 5, So: -3, Ma: 1e9, Ap: 7 } } }))));
+      o.hostile = JSON.stringify(hs.amz.pxp);
+      /* Play renders */
+      use(amRmSample('s:klymene')); setMode('play'); P().tab = 'hedge'; renderPlay(); await wait(250);
+      const w = document.getElementById('work').innerHTML.toLowerCase();
+      o.play = ['Defense rolls', 'Rival magic', 'Opening the Gift', 'Finding vis', 'Amazon mysteries', 'Veil of Secrecy', 'RM pp. 9–10'].map(k => w.includes(k.toLowerCase())).join();
+      use(blankState('companion')); renderPlay(); await wait(200); const w2 = document.getElementById('work').innerHTML.toLowerCase();
+      o.playComp = ['Rival magic', 'Amazon mysteries', 'Defense rolls'].map(k => w2.includes(k.toLowerCase())).join();
+      o.opt = amOpt('rmFavMin15');
+      setMode('build');
+      return o;
+    });
+    check(tag + 'Potent Sorcery (V Ma RM 11), Known Wizard (F Ma RM 12); Greater and No Magical Defenses cite RM pp. 11-12 and stay with HMRE on', r.vf === 'VMaRM11 FMaRM12 VMiRM11HMRE FMiRM12HMRE' && r.alt === 'true,false,false', JSON.stringify([r.vf, r.alt]));
+    check(tag + 'Polemusa as printed (RM p. 20): labrys and pelta 0/13/8/8, bow -2/11/5/8, fist -1/7/4/2, Soak 8, Encumbrance 1, every creation check passes', r.po === '0/13/8/8 -2/11/5/8 -1/7/4/2 8 1 0', r.po);
+    check(tag + 'Klymene as printed (RM p. 21): Casting Totals 11,13,13,16,11,14,16; Soak 4, Encumbrance 3, dagger Attack 4 Defense 4 Damage 2; Arts 28', r.klCast === '11,13,13,16,11,14,16' && r.kl === '4 3 -2/4/4/2 28', JSON.stringify([r.klCast, r.kl]));
+    check(tag + 'Klymene fails only the book’s own breaches: two Story Flaws, Affinity with Zoi (RM p. 18)', r.klBad === 'story,affinity', r.klBad);
+    check(tag + 'The Knight no longer carries his readied weapons and worn armor twice: Encumbrance 3', r.knight === '3,0', r.knight);
+    check(tag + 'Amazon defenses in Play: Ap 4, Ka 1, Nu 1, So 6, Zo 6 give 1,1,1,2,2; doubled by Greater Magical Defenses; none with No Magical Defenses', r.def === '1,1,1,2,2' && r.defG === '2,2,2,4,4|+4' && r.defN === 'true,0,true', JSON.stringify([r.def, r.defG, r.defN]));
+    check(tag + 'Immovable Object: Str -1 + 1 - magnitude 2 vs 9; no Strength of Form for an Amazon; Veil of Secrecy EF 6 + 3', r.immov === '-2,9,true' && r.veil === 9, JSON.stringify([r.immov, r.veil]));
+    check(tag + 'Learning a Supernatural Ability (RM pp. 7, 9): Amazon -28 (her Arts); Muspelli favored 0, other -15', /Gift Opened=-28/.test(r.learnAmz) && !/Other Supernatural/.test(r.learnAmz) && /Favored Ability=0/.test(r.learnFav) && /Gift Opened=-15/.test(r.learnNon), JSON.stringify([r.learnAmz, r.learnFav, r.learnNon]));
+    check(tag + 'Optional rule: favored still subtract 15; magi and plain companions keep the DE penalty (p. 383)', /=-15/.test(r.learnFavOpt) && r.learnMagus === 'Other Supernatural Abilities=-2|Hermetic Arts opened=-15' && r.learnComp === 'Other Supernatural Abilities=-2', JSON.stringify([r.learnFavOpt, r.learnMagus, r.learnComp]));
+    check(tag + 'Hermetic Opening of a Gift already Opened needs 30 more (RM p. 6)', r.open30 === 'true,true,true', r.open30);
+    check(tag + 'Contemplation: 4 + temple aura 3 = 7 experience in Zoi (RM p. 27)', r.cont === 'true,7,7,7', r.cont);
+    check(tag + 'Symbolic Understanding: a Vowel season gives the other two Vowels 1 each; a Consonant season none (RM p. 19)', r.su === '1,1' && r.suCon === 0, JSON.stringify([r.su, r.suCon]));
+    check(tag + 'Amazon Arts and Arcane Abilities cannot be read from books (RM p. 27)', r.bookArt === false && r.bookArc === false, JSON.stringify([r.bookArt, r.bookArc]));
+    check(tag + 'Amazon Opening: Alala Zoi Temple Total 18 vs 2 × EF 8; EF 18 is too much (RM p. 30)', r.amzOpen === 'true,true,true,false', r.amzOpen);
+    check(tag + 'Seasons list: contemplation and Opening for an Amazon only', r.acts === 'true,true,false|false,false', r.acts);
+    check(tag + 'Martial Connection to Magic: 4 in Single Weapon gives Finesse 1; 4 in Finesse gives Single Weapon 1 (RM p. 18)', r.mc === '1,4,1', r.mc);
+    check(tag + 'Initiation: script Int 2 + Cult Lore 3 + risk 2 vs 12; Total Pre -1 + 3 + 3 + 2 = 7 vs 30; The Centaur’s Heart granted', r.script === '7,12,true' && r.init === '7,30,ok,fail' && r.grant === 'true,-1', JSON.stringify([r.script, r.init, r.grant]));
+    check(tag + 'Opening Ease Factor: 2 × (3 + 2 + 3 + 6) = 28; Opened already 12; scores from Virtues count at least 2 and 6', r.oef === '28,12,16', r.oef);
+    check(tag + 'Potent Sorcery: +3, or 3 + Shape or Material; Supernatural rolls only; one version only (RM p. 11)', r.ps === '5,3,false,true' && r.psDup === true, JSON.stringify([r.ps, r.psDup]));
+    check(tag + 'Lesser Craft Magic: Sta 2 + Ability 4 + S/M capped at 4 = 10 vs level 10; vis and season limits (RM pp. 11-12)', r.lcm === '10,10,ok,fail' && r.lcmBlk === 'true,true', JSON.stringify([r.lcm, r.lcmBlk]));
+    check(tag + 'Finding vis: 12 - pawns with Magic Sensitivity; 12 and 15 with Lore (RM pp. 10-11)', r.vis === '8,true,12,15', r.vis);
+    check(tag + 'Muspelli may take Gentle Gift but not Fast Caster (RM p. 12)', r.herm === 'true,true', r.herm);
+    check(tag + 'No Warping from a strong Magic aura for a rival wizard, as for a magus (RM p. 10)', r.warp === 'true,false,true,true', r.warp);
+    check(tag + 'Labrys, sagaris, pelta, Scythian bow and Amazonian armor as the core items (RM pp. 20-21)', r.weap === 'Single Weapon/1/4/0/6/0/1//Std. Great Weapon/1/5/0/11/1/2//Std. Single Weapon/0/0/2/0/-1/2//Inexp. Bows/-1/3/0/6/-1/2/15/Std.' && r.armor === '[null,null,4,4]Std.', JSON.stringify([r.weap, r.armor]));
+    check(tag + 'Hostile Amazon play experience cleaned', r.hostile === '{"Ma":99999,"Ap":7}', r.hostile);
+    check(tag + 'Play: defense rolls and the Rival magic and Amazon panes for Klymene, none for a plain companion', r.play === 'true,true,true,true,true,true,true' && r.playComp === 'false,false,false', JSON.stringify([r.play, r.playComp]));
+    check(tag + 'Optional rule “favored still cost 15” registered, off by default', r.opt === false, String(r.opt));
+    check(tag + '4.11.3.0: no errors', errs.length === 0, errs.join(' | '));
+  } finally { await browser.close(); }
+}
+async function f41003Checks(url, tag) {
+  const { chromium } = require('playwright');
+  const browser = await chromium.launch();
+  try {
+    const { p, errs } = await pageFor(browser, url, tag);
+    await enter(p);
+    if (!(await p.evaluate(() => !!document.getElementById('v4.10.0.3')))) { check(tag + 'skipped (no v4.10.0.3)', true); return; }
+    const fresh = ty => p.evaluate(async ty => {
+      const m = document.getElementById('menu'); m && (m.hidden = true, document.body.classList.remove('menu-open'));
+      const t = document.getElementById('am-seal-tip'); t && t.remove(); localStorage.setItem('am-tip-seal', '1');
+      document.activeElement && document.activeElement.blur && document.activeElement.blur();
+      st = blankState(ty); setMode('build'); renderAll(); await new Promise(z => setTimeout(z, 300));
+    }, ty);
+    /* the search offers a name: type it into the new row's combobox and read the options */
+    const offers = async (name) => {
+      await p.click('#s-vf [data-act="add-vf"]'); await p.waitForTimeout(300);
+      const inp = p.locator('#s-vf .vf-row').last().locator('input.cbx-in'); await inp.click(); await inp.fill(name); await p.waitForTimeout(300);
+      return p.evaluate(() => [...document.querySelectorAll('[role=option]')].filter(o => o.offsetParent).map(o => o.textContent.trim()));
+    };
+    /* Free tick box: hidden unticked at rest, shown on hover, tickable, stays once ticked (Ex Miscellanea magus) */
+    await fresh('magus');
+    await p.click('[data-house-pick="Ex Miscellanea"]'); await p.waitForTimeout(400);
+    await offers('Gentle Gift'); await p.keyboard.press('Enter'); await p.waitForTimeout(400);
+    await p.mouse.move(2, 2); await p.waitForTimeout(100);
+    const row = () => p.locator('#s-vf .vf-row').nth(1), cb = () => row().locator('input[data-k$=".free"]');
+    const rest = await cb().isVisible();
+    await row().scrollIntoViewIfNeeded(); await row().hover(); await p.waitForTimeout(150);
+    const hov = await cb().isVisible();
+    let ticked = false; if (hov) { await cb().click(); await p.waitForTimeout(400); ticked = await p.evaluate(() => st.vf[1] && st.vf[1].n === 'Gentle Gift' && st.vf[1].free === true); }
+    await p.mouse.move(2, 2); await p.waitForTimeout(150);
+    const kept = await cb().isVisible();
+    check(tag + 'Free box: hidden at rest, shown on hover, ticks the Virtue free, stays shown once ticked', !rest && hov && ticked && kept, JSON.stringify({ rest, hov, ticked, kept }));
+    /* keyboard: focus in the row shows it too */
+    await p.evaluate(() => { st.vf[1].free = false; renderAll(); }); await p.waitForTimeout(300); await p.mouse.move(2, 2);
+    await row().locator('[data-k$=".d"]').focus(); await p.waitForTimeout(150);
+    check(tag + 'Free box: shown while a field in the row has focus', await cb().isVisible());
+    /* The Gift: offered to companions (DE pp. 45, 63), not to grogs (p. 64) */
+    await fresh('companion');
+    const comp = await offers('The Gift');
+    const opt = p.locator('[role=option][data-v="The Gift"]').first(); (await opt.count()) && await opt.click(); await p.waitForTimeout(400);
+    const has = await p.evaluate(() => st.vf.some(v => v.n === 'The Gift'));
+    const herm = await offers('Gentle Gift');
+    await fresh('grog');
+    const grog = await offers('The Gift');
+    check(tag + 'The Gift: a companion can take it, then Hermetic Virtues open', comp.some(t => /^The Gift/.test(t)) && has && herm.some(t => /^Gentle Gift/.test(t)), JSON.stringify({ comp, has, herm }));
+    check(tag + 'The Gift: still not offered to a grog', !grog.some(t => /^The Gift/.test(t)), JSON.stringify(grog));
+    check(tag + 'no errors', errs.length === 0, errs.join(' | '));
+  } finally { await browser.close(); }
+}
+async function f41002Checks(url, tag) {
+  const { chromium } = require('playwright');
+  const browser = await chromium.launch();
+  try {
+    const { p, errs } = await pageFor(browser, url, tag);
+    await enter(p);
+    if (!(await p.evaluate(() => !!document.getElementById('v4.10.0.2')))) { check(tag + 'skipped (no v4.10.0.2)', true); return; }
+    const who = () => p.evaluate(() => { const a = document.activeElement; return a && a !== document.body && a.isConnected ? (a.dataset.pk || a.dataset.k || (a.dataset.pact ? a.dataset.pact + ':' + (a.dataset.w || '') : '') || a.tagName) : 'page'; });
+    const play = async (ty, ctab) => p.evaluate(async ([ty, ctab]) => {
+      const w = ms => new Promise(z => setTimeout(z, ms));
+      const m = document.getElementById('menu'); m && (m.hidden = true, document.body.classList.remove('menu-open'));
+      const t = document.getElementById('am-seal-tip'); t && t.remove();
+      st = blankState(ty); setMode('play'); renderPlay(); await w(250);
+      const b = document.querySelector(`[data-pact="ctab"][data-t="${ctab}"]`); b && b.click(); await w(250);
+    }, [ty, ctab]);
+    /* Tab out of a Play field lands on the next control, not the page */
+    const tab = [];
+    for (const k of ['fatL', 'x.langCap']) {
+      await play('companion', 'mods');
+      await p.focus(`[data-pk="${k}"]`); await p.keyboard.press('Control+A'); await p.keyboard.type('3'); await p.waitForTimeout(120);
+      const exp = await p.evaluate(() => { const L = [...document.querySelectorAll('#ledger input, #ledger select, #ledger button, #ledger textarea, #ledger summary')].filter(e => e.offsetParent && e.tabIndex >= 0 && !e.disabled);
+        const n = L[L.indexOf(document.activeElement) + 1]; return n ? (n.dataset.pk || (n.dataset.pact ? n.dataset.pact + ':' + (n.dataset.w || '') : '') || n.tagName) : 'none'; });
+      await p.keyboard.press('Tab'); await p.waitForTimeout(150);
+      const got = await who(); got !== exp && tab.push(k + ': ' + exp + ' expected, focus on ' + got);
+    }
+    check(tag + 'focus: Tab out of long-term Fatigue and the language cap reaches the next control', tab.length === 0, tab.join(' | '));
+    /* a click right after typing still lands */
+    await play('companion', 'mods');
+    await p.click('[data-pk="fatL"]'); await p.keyboard.press('Control+A'); await p.keyboard.type('3', { delay: 30 }); await p.waitForTimeout(100);
+    await p.click('[data-pact="w-inc"][data-w="L"]'); await p.waitForTimeout(350);
+    check(tag + 'focus: a wound + clicked right after typing long-term Fatigue counts', await p.evaluate(() => P().w.L === 1 && P().fatL === 3));
+    /* limits: the field's own min and max, applied when it is left */
+    const lim = [];
+    for (const [k, v, want] of [['fatL', '25', 5], ['x.langCap', '25', 5]]) {
+      await play('companion', 'mods');
+      await p.focus(`[data-pk="${k}"]`); await p.keyboard.press('Control+A'); await p.keyboard.type(v); await p.keyboard.press('Tab'); await p.waitForTimeout(250);
+      const r = await p.evaluate(k => [k.split('.').reduce((o, x) => o && o[x], P()), document.querySelector(`[data-pk="${k}"]`).value], k);
+      (r[0] !== want || r[1] !== String(want)) && lim.push(k + ' ' + JSON.stringify(r));
+    }
+    check(tag + 'limits: Play number fields keep to their maximum (long-term Fatigue, language cap)', lim.length === 0, lim.join(' | '));
+    /* the caret stays mid-text, in Play and in a Build growing text box */
+    const mid = async (s) => { await p.evaluate(s => { const i = document.querySelector(s); i.focus(); i.value = 'abcdef'; i.dispatchEvent(new Event('input', { bubbles: true })); }, s); await p.waitForTimeout(400);
+      await p.evaluate(s => { const i = document.querySelector(s); i.focus(); i.setSelectionRange(3, 3); }, s);
+      await p.keyboard.type('X'); await p.waitForTimeout(400); await p.keyboard.type('Y'); await p.waitForTimeout(450);
+      return p.evaluate(s => { const i = document.querySelector(s); return [i.value, document.activeElement === i, i.selectionStart].join(); }, s); };
+    await p.evaluate(async () => { st = blankState('magus'); setMode('play'); renderPlay(); await new Promise(z => setTimeout(z, 250)); const b = document.querySelector('.gt [data-t="seasons"]'); b && b.click(); await new Promise(z => setTimeout(z, 250)); });
+    const m1 = await p.$('[data-pk="sea.rpLabel"]') ? await mid('[data-pk="sea.rpLabel"]') : 'no field';
+    await p.evaluate(async () => { st = exampleState(); setMode('build'); renderAll(); await new Promise(z => setTimeout(z, 300)); });
+    const m2 = await mid('#work [data-k="info.name"]');
+    check(tag + 'typing: the caret stays mid-text (Play reference label, Build Name)', m1 === 'abcXYdef,true,5' && m2 === 'abcXYdef,true,5', m1 + ' | ' + m2);
+    /* the shared helper keeps a growing text box when its new copy is the plain field */
+    check(tag + 'focus: a kept growing text box stays one (class, single line)', await p.evaluate(() => {
+      const h = document.createElement('div'); document.body.appendChild(h);
+      h.innerHTML = '<textarea class="f975-grow old" data-k="zz.x" data-f975one="" rows="1" style="height:30px">abc</textarea>';
+      const a = h.firstChild; a.focus(); a.setSelectionRange(1, 1);
+      const r = amFocusKeep.take(h); h.innerHTML = '<input type="text" class="new" data-k="zz.x" value="abc">'; amFocusKeep.give(h, r);
+      const ok = a.isConnected && document.activeElement === a && a.classList.contains('f975-grow') && a.classList.contains('new') && !a.classList.contains('old') && a.hasAttribute('data-f975one') && a.selectionStart === 1;
+      h.remove(); return ok; }));
+    /* Hex and Sense Passions give their Ability at 1 (DE pp. 85, 107) */
+    const g = await p.evaluate(async () => { st = blankState('companion'); st.vf.push({ n: 'Hex', kind: 'V' }, { n: 'Sense Passions', kind: 'V' }); renderAll(); await new Promise(z => setTimeout(z, 150));
+      return ['Hex', 'Sense Passions'].map(n => { const r = st.abil.find(a => a.n === n); return r ? ablCalc(st, r).score : null; }); });
+    check(tag + 'grants: Hex and Sense Passions give their Ability at 1', g[0] === 1 && g[1] === 1, JSON.stringify(g));
+    /* Ability pages: where the Definitive Edition prints each heading */
+    const pg = await p.evaluate(() => { const want = { 'Animal Handling': 159, 'Animal Ken': 159, 'Area Lore': 159, 'Enchanting Music': 164, 'Faerie Lore': 165, 'Magic Theory': 168, 'Medicine': 168, 'Organization Lore': 169, 'Hex': 165, 'Sense Passions': 171 };
+      return Object.keys(want).filter(n => { const i = ABIL_INFO[n]; return !i || i.p !== want[n] || i.src !== 'ArM5'; }).map(n => n + ':' + JSON.stringify(ABIL_INFO[n] && [ABIL_INFO[n].src, ABIL_INFO[n].p])); });
+    check(tag + 'pages: ten Ability references match the Definitive Edition', pg.length === 0, pg.join(' '));
+    await p.evaluate(() => { st = blankState('magus'); persist(); setMode('build'); renderAll(); });
+    check(tag + 'no page errors', errs.length === 0, errs.slice(0, 2).join(' | '));
   } finally { await browser.close(); }
 }
 
@@ -1617,6 +2101,18 @@ async function typingChecks(url, tag) {
       if (OFFLINE) await f4100Checks('file://' + OFFLINE.replace(/\\/g, '/').replace(/^([A-Za-z]):/, '/$1:'), '[4.10.0.0 offline] ');
       await typingChecks(`http://127.0.0.1:${port}/index.html`, '[4.10.0.1 cf] ');
       if (OFFLINE) await typingChecks('file://' + OFFLINE.replace(/\\/g, '/').replace(/^([A-Za-z]):/, '/$1:'), '[4.10.0.1 offline] ');
+      await f41002Checks(`http://127.0.0.1:${port}/index.html`, '[4.10.0.2 cf] ');
+      if (OFFLINE) await f41002Checks('file://' + OFFLINE.replace(/\\/g, '/').replace(/^([A-Za-z]):/, '/$1:'), '[4.10.0.2 offline] ');
+      await f41003Checks(`http://127.0.0.1:${port}/index.html`, '[4.10.0.3 cf] ');
+      if (OFFLINE) await f41003Checks('file://' + OFFLINE.replace(/\\/g, '/').replace(/^([A-Za-z]):/, '/$1:'), '[4.10.0.3 offline] ');
+      await f41100Checks(`http://127.0.0.1:${port}/index.html`, '[4.11.0.0 cf] ');
+      if (OFFLINE) await f41100Checks('file://' + OFFLINE.replace(/\\/g, '/').replace(/^([A-Za-z]):/, '/$1:'), '[4.11.0.0 offline] ');
+      await f41110Checks(`http://127.0.0.1:${port}/index.html`, '[4.11.1.0 cf] ');
+      if (OFFLINE) await f41110Checks('file://' + OFFLINE.replace(/\\/g, '/').replace(/^([A-Za-z]):/, '/$1:'), '[4.11.1.0 offline] ');
+      await f41120Checks(`http://127.0.0.1:${port}/index.html`, '[4.11.2.0 cf] ');
+      if (OFFLINE) await f41120Checks('file://' + OFFLINE.replace(/\\/g, '/').replace(/^([A-Za-z]):/, '/$1:'), '[4.11.2.0 offline] ');
+      await f41130Checks(`http://127.0.0.1:${port}/index.html`, '[4.11.3.0 cf] ');
+      if (OFFLINE) await f41130Checks('file://' + OFFLINE.replace(/\\/g, '/').replace(/^([A-Za-z]):/, '/$1:'), '[4.11.3.0 offline] ');
       if (BASE) {
         const old = await serve(BASE);
         try { await shots(`http://127.0.0.1:${port}/index.html`, `http://127.0.0.1:${old.address().port}/index.html`); }

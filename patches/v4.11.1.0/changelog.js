@@ -1,0 +1,6 @@
+const CLG=window.CHANGELOG&&window.CHANGELOG[0];
+CLG&&CLG.items.unshift(["4.11.1.0","Rival Magic corrections and Muspelli Virtues",[
+ "New Virtues (Rival Magic p. 83): Sjonhverfing, Spadomur, Storm’s Eye, Threads of Fate, Valgaldrar, Wildfire and Winter’s Breath. Each is a Major Supernatural Virtue that grants its Ability at a score of 1. Hex and Summon Animals were already in the list from the core book.",
+ "Corrected pages: the Muspelli Abilities now cite their own entries (Sjonhverfing p. 96, Spadomur p. 97, Storm’s Eye p. 98, Threads of Fate p. 100, Valgaldrar p. 102, Wildfire p. 103, Winter’s Breath p. 104) instead of p. 85. Summon Animals cites the core book (p. 171).",
+ "Amazon scepter: it now adds to Temple Totals only when learning incantations, as the book’s “only aids… incantations” sentence says. Learning rites and Opening an apprentice no longer include it. Settings › Optional rules can add it to every Temple Total in its Consonant, or count it once in aiming instead of twice.",
+ "Amazon rules text: a rite’s long-term Fatigue explains its rounding (above the 8th magnitude the sorceress falls unconscious, RM p. 26), and a tie on the Sacred Sickness roll is explained by its likeness to comprehending Twilight (DE p. 228). The rolls themselves are unchanged."]]);

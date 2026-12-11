@@ -1,0 +1,49 @@
+Ars Machina — Scribe and Cast
+Version v4.11.1.0 (Rival Magic corrections and Muspelli Virtues)
+Build date: 2026-12-10
+Package: Cloudflare Pages (direct upload) and a self-contained offline HTML file
+
+Scope: new Virtues and a changed scepter rule (Feature by the versioning rule; all Rival Magic work ships as 4.11).
+No new saved field; older saves load unchanged. The two new optional rules are stored in this browser only.
+
+NEW — Muspelli ability Virtues (Rival Magic p. 83)
+- "Each one grants a Supernatural Ability at a score of 1." Added as Major Supernatural Virtues (book RM): Sjonhverfing, Spadomur, Storm’s Eye, Threads of Fate,
+  Valgaldrar, Wildfire, Winter’s Breath. Each grants its Ability at score 1 through the 4.10.0.0 grant table
+  (book "RM", so it follows the book switch). Hex and Summon Animals, also on p. 83, were already Virtues from the
+  core book (DE pp. 85, 111). Utiseta (their Muspelli ritual use) comes with the Muspelli release.
+
+CORRECTED — Ability pages
+- The Muspelli Abilities cited RM p. 85. Each now cites its printed entry: Sjonhverfing p. 96, Spadomur p. 97,
+  Storm’s Eye p. 98, Threads of Fate p. 100, Valgaldrar p. 102, Wildfire p. 103, Winter’s Breath p. 104.
+- Summon Animals cited RM p. 85; the Definitive Edition carries it (p. 171), so it now cites the core book.
+
+CHANGED — the Amazon scepter (RM p. 28)
+- The book says the scepter "only aids the sorceress when she is casting or learning incantations", and also that it
+  adds to "any Temple Total that concerns the Consonant". 4.11.0.0 added it to every Temple Total of its Consonant.
+  It now adds only to Temple Totals for learning incantations: the creation check and Build line for each
+  incantation, the Play learning line and the Temple Total table. Rites and Opening an apprentice (RM p. 30) no
+  longer include it.
+- Optional rule amzScepTT (off): "Amazon scepter: add it to every Temple Total in its Consonant" restores 4.11.0.0.
+- Aiming is Casting Total – level + Finesse (RM p. 26), and the casting total already holds the scepter; p. 28 then
+  adds it to aiming rolls as well. Unchanged: it is added again, as printed; the aiming note now says so.
+  Optional rule amzScepAimOnce (off): "Amazon scepter: count it once in aiming".
+
+RULES TEXT (no change to the rolls)
+- Rite Fatigue: the Rite note now says "one per 2 magnitudes, rounded up: above the 8th magnitude she falls
+  unconscious". The DE default is to round down (DE p. 6), but RM p. 26 requires 9 magnitudes to cost all five levels.
+- Sacred Sickness: a tie still counts as overcome. RM p. 29 likens the Sickness to comprehending Twilight, and the
+  app's Twilight comprehension gives ties to the maga (DE p. 228); the result text now cites both. Neither side of
+  the Sickness roll has botch dice, so DE p. 228's Twilight-side botch rule cannot arise.
+
+DECISIONS ON THE 4.11.0.0 READINGS (confirmed 2026-12-10)
+- Skilled Mistress Minor Hermetic: kept. Rite Fatigue rounded up: kept (RM p. 26). Scepter: see above.
+- Aiming without a die of its own: verified against RM p. 26, kept.
+- Affinity with Art stays barred (RM p. 18 rule), though the example Klymene (p. 21) has Affinity with Zoi.
+- Printed spell levels: kept.
+
+CORRECTION TO THE 4.11.0.0 NOTES
+- CHANGES-v4.11.0.0 listed "the Amazon spirits (pp. 39-43)" as not included. They were already in the bestiary
+  (Styliane, Helene, Viea, among the Rival Magic entries).
+
+TESTS
+- tests/run-tests.js: f41110Checks (both builds).

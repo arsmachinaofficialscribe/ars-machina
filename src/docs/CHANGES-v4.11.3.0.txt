@@ -1,0 +1,107 @@
+Ars Machina — Scribe and Cast
+Version v4.11.3.0 (Rules shared by rival wizards, and the Amazon remainder)
+Build date: 2026-12-10
+Package: Cloudflare Pages (direct upload) and a self-contained offline HTML file
+
+Scope: the rules Rival Magic gives every non-Hermetic tradition (pp. 6–12), the rest of the Amazon chapter
+(pp. 18–21, 27, 30–31), Rival Magic's two sample Amazons, and three corrections.
+New saved fields: st.amz.pxp (Amazon Art experience gained in play) and a few Play choices under st.play (m413…).
+All are cleaned on load; older saves load unchanged. The new optional rule is stored in this browser only.
+
+NEW — rules shared by rival wizards (RM pp. 6–12)
+- "Rival wizard" here means a Gifted non-magus Opened to a Rival Magic tradition the app models: an Amazon
+  sorceress or a Muspelli.
+- Learning a new Supernatural Ability (RM pp. 7, 9): an Opened Gift subtracts at least 15 from the Source Quality,
+  or the sum of Supernatural Abilities (and an Amazon's Arts) if higher. This replaces the DE's "Other Supernatural
+  Abilities" penalty (DE p. 383) for rival wizards only. A Muspelli's favored Abilities take no penalty
+  (RM pp. 9, 82). Optional rule, off by default: favored Abilities still subtract 15.
+  Magi and other companions keep the DE rule unchanged.
+- No Warping from living in a strong Magic aura for a rival wizard, as for a magus (RM p. 10; DE p. 390).
+- Seasons › Opening the Arts (Hermetic): "Gift already Opened by another tradition" adds 30 to the Intellego Vim
+  Lab Total needed (RM p. 6).
+- Play › Hedge magic, Defense rolls card (RM pp. 9–10), from the best defense of each kind only:
+  Immovable Object (Str + defense – magnitude + simple die vs 9), Strength of Form (Sta + defense + simple die
+  vs 9), Veil of Secrecy (Per + defense + simple die vs 6 + magnitude). The others are listed with their bonus.
+  The Magical Defenses panel now cites RM pp. 9–10 and RM p. 12 and explains Veil of Secrecy.
+- Play › Hedge magic, Rival magic pane (Amazons and Muspelli):
+  - Opening the Gift (RM pp. 6–7): Opening Ease Factor = twice the apprentice's Supernatural Ability and Art scores,
+    +12 if already Opened; a score from a Minor Virtue counts at least 2, from a Major Virtue at least 6. The total
+    opens the Gift at the Ease Factor; above twice it the apprentice keeps those scores. A Muspelli summoning
+    "for the Opening" uses this Ease Factor when its own field is left at 0.
+  - The Gift among wizards (RM pp. 7–8): –3 to loyalty rolls (–6 with the Blatant Gift); supporters about
+    Leadership × 2, after fifteen years (45 with the Blatant Gift); teaching between Gifted wizards.
+  - Finding vis (RM pp. 10–11): Per + Magic Sensitivity vs 12 – pawns; Per + Theory or Magic Lore vs 12 for the
+    likely objects; Int + Theory or Magic Lore vs 15 for where vis may be found.
+  - Lesser Craft Magic (RM pp. 11–12): Characteristic + Supernatural Ability + aura + Shape and Material bonus
+    (at most the Ability) against the effect's level; level at most 5 × the pawns; pawns a season at most the
+    Ability score.
+- New Virtue: Potent Sorcery (Major Supernatural, RM p. 11). Under a Supernatural Ability roll, an Amazon casting
+  or a utiseta, the optional modifiers gain "Within the Virtue's focus (+3)" and a Shape or Material bonus.
+  Creation checks: one version only; it needs a Supernatural Ability or Hedge Art.
+- New Flaw: Known Wizard (Major Story, RM p. 12). It is its own Flaw, not Known Hedge Wizard (HMRE p. 12).
+- Greater Magical Defenses and No Magical Defenses are printed in both HMRE p. 12 and RM pp. 11–12. They now cite
+  the later book, Rival Magic, and stay in the Virtue list when either book is on.
+- Muspelli: a creation check for the Hermetic Virtues and Flaws a non-Hermetic Gifted character may take
+  (RM p. 12). Amazons keep their own list (RM p. 18).
+
+NEW — the Amazon remainder (RM pp. 18–21, 27, 30–31)
+- Weapons and armor (RM pp. 20–21): Labrys (as Axe), Sagaris (as Pole Axe), Pelta (as Round Shield, paired like a
+  shield), Scythian Bow (as Short Bow), Amazonian Armor (as full metal reinforced leather), with the same costs.
+  Like every weapon, they are always offered.
+- Magical defenses in Play: the Consonants' defenses (RM p. 31) join the Magical Defenses list. Greater Magical
+  Defenses doubles them and No Magical Defenses removes them. The Build Arts table shows the same.
+- Amazon Arts are Seasons targets. Teaching by another sorceress or a spirit: –3 for each Gift is noted.
+  Contemplation (new activity): 4 + temple aura experience, given an incantation in that Art (RM p. 27).
+  Books, vis, training and practice are refused for Arts. Books are refused for Arcane Abilities (RM p. 27).
+  Experience gained in play is kept apart from creation experience (st.amz.pxp).
+- Symbolic Understanding (RM p. 19): a season of teaching or contemplation in a Vowel adds 1 experience to each of
+  the other two Vowels.
+- Martial Connection to Magic (RM p. 18): 2 or more experience in a Martial Ability (book, teacher, training,
+  practice, adventure) adds 1 to Finesse; 2 or more in Finesse adds 1 to a Martial Ability (chosen, or her best).
+  At most one such point a season.
+- Seasons › Opening the Arts, for an Amazon (RM p. 30): Alala Zoi Temple Total against twice the Opening Ease
+  Factor; four times it keeps the apprentice's Supernatural Abilities; other Arts are lost; no Arcane Ability or Art
+  until Amazonian Chant 1.
+- Play › Hedge magic, Amazon mysteries (RM pp. 30–31): The Centaur's Heart (Target Level 18) and The Living Goddess
+  (Target Level 30). Script viability: Int + Amazonian Cult Lore + risk + simple die vs 9 + proposed bonus; then a
+  stress die + risk on the Extraordinary Results chart for impurities (Disaster or Complete failure fails the script).
+  Initiation Total: Pre + Amazonian Cult Lore + Script Bonus + risk, no die. Success adds The Centaur's Heart (new
+  Minor Virtue, RM p. 31) or Transformed (Being) (RoP:M p. 47, Magic Might = her highest Art).
+- Notes in the pane for Harnessed Magic (Major for Amazons) and Magical Animal Companion (RM p. 18).
+
+NEW — samples
+- New Character › Companion offers Rival Magic's Polemusa (RM p. 20) and Klymene (RM p. 21).
+  - Polemusa matches every printed combat number: labrys and pelta Init 0, Atk 13, Dfn 8, Dam 8; Scythian bow
+    –2/11/5/8; fist –1/7/4/2; Soak 8; Encumbrance 1. She passes every creation check.
+  - Klymene matches all seven printed Casting Totals (11, 13, 13, 16, 11, 14, 16), Soak 4 and Encumbrance 3.
+    As printed she has two Story Flaws and Affinity with Zoi, which Amazon magic cannot use (RM p. 18); the sheet
+    flags both and her notes say so.
+
+CORRECTIONS
+- Readied weapons and worn armor are no longer also carried in Inventory on a sample character. The Inventory
+  moves an item out when it is readied or worn, but the 4.9.9.8 samples kept a copy, so their load counted twice.
+  The Knight's Encumbrance drops from 5 to 3. The book prints 2; it appears to leave out the great sword.
+- Amazonian Chant no longer needs Latin 3: it is a dead, unwritten language (RM p. 17), exempt like Dead Language.
+- The 4.11.2.0 notes said the app had no penalty for learning a new Supernatural Ability. That was wrong: the app
+  applied the DE's penalty (p. 383); 4.11.3.0 replaces it with Rival Magic's for rival wizards.
+
+READINGS (our choices where the book is silent)
+- Three of Klymene's spells print no Range or Duration. Contact the Fallen Amazon Helene uses Zoi's own (Cousin,
+  Hour); Bearding the Bull and Prick the Distressing Spirit use Seen Stranger, as their "+1 Seen Stranger" shows,
+  with the Consonant's Duration. Her Distant Eye is entered at level 15, Range Cousin, as printed (the spell list
+  has level 20 at Sister, RM p. 38).
+- Impurity botch dice: 1 + temple aura + risk, the Extraordinary Results rule with the temple in place of the lab.
+- Symbolic Understanding applies to teaching and contemplation ("raises a Vowel through study").
+- Potent Sorcery applies to Supernatural Ability rolls, Amazon castings and utiseta; the player ticks it when the
+  focus applies.
+- Book discrepancies left as printed in the sample notes: Klymene's dagger Init +1 and bow Init 0 and Defense 3
+  ignore her Encumbrance and specialty (the app gives –2, –3 and 5).
+
+TESTS
+- 29 new checks (4.11.3.0, cf and offline): Virtue data, both samples against the book, the Knight's load,
+  defenses and defense rolls, learning penalties (Amazon, Muspelli favored and not, optional rule, magus and
+  companion unchanged), Hermetic Opening +30, contemplation, Symbolic Understanding, books refused, Amazon Opening,
+  the Seasons list, Martial Connection, Initiations, Opening Ease Factor, Potent Sorcery, Lesser Craft Magic,
+  finding vis, the Muspelli Hermetic list, aura Warping, weapons and armor, hostile data, Play panes, the new
+  optional rule, and no errors.
+- The 4.9.9.8 New Character check now expects the two Rival Magic companions.

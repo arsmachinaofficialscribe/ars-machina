@@ -1,0 +1,40 @@
+Source verification — v4.11.2.0 (Rival Magic; printed page = PDF page)
+
+Checked against Rival Magic (columns split by position) and the Definitive Edition text:
+- RM p. 81: Muspelli are Gifted companions, "with the free Virtue The Gift". Patrons and their favored powers,
+  gandur and initiatory Flaws pp. 77–81.
+- RM p. 82: the patron grants "six favored Supernatural Abilities"; four from the jotun, two from an ally. The
+  apprenticeship gives "240 experience points to divide among any Abilities". Minimum score 1 in the six.
+  Favored Abilities are not penalized by other Supernatural Abilities when learned.
+- RM p. 83: the etin-mod has the human form's Virtues; "remove all General Flaws (Major and Minor)". Other Flaws
+  are inherited. "Horrifying Appearance — Three Heads", Major, Supernatural.
+- RM p. 84: social interaction rolls at –6; maintaining the form needs a Deprivation roll (citing ArM5 p. 180) on
+  the etin-mod's Stamina, with the penalties falling on the human form. Mundane Qualities, once each unless stated;
+  Claws Init +0, Atk +4, Dfn +3, Dam +4.
+- RM p. 85: Gleipnir "begins at 0 and increases like an Ability" through Heipt Points; the magical defense of each
+  Supernatural Ability, none without the Ability.
+- RM p. 86: Heipt resolves as "a gipt or a gleipnir".
+- RM pp. 88–89: the Power Modifier from Hamur, Ond, Blot and Litur; gandur +2 if enchanted with 30 levels or more.
+- RM p. 91: Kotkill, Stamina +4, Shapeshifter 7, Power Modifier ×3: "4 + (7 x 3) + 2 + 7 (stress die), or 34".
+  Gathering power: Characteristic + Supernatural Ability + simple die against 9.
+- RM p. 92: Trolldomur alignment +1 to +9, added to the aura for giant magic.
+- RM p. 93: a summoning site needs "a Magic aura of at least 3"; alignment may make up some or all of it.
+- RM p. 94: Initiation Scripts, Script Bonus added to the summoning total.
+- RM p. 96: Hex, "(Base 24, +3 week delay)": the delay is part of the base.
+- RM p. 25: a rite must exceed its level. RM p. 19: Magic Aura Temple. RM p. 11: Lesser Craft Magic.
+- DE pp. 393–394: Initiative, Attack, Defense and Damage totals. DE p. 406: Deprivation.
+
+Our readings (recorded in the rules-sources notes):
+- Heipt uses the Lore of the emissary's realm (Faerie; Dominion in a Divine aura; Infernal in an Infernal aura).
+  Optional rule for the aura's realm.
+- Hamur from the initiatory Flaw counts the human form's Flaws, though General Flaws are off in the etin-mod.
+- Range, Duration and Target steps are signed (a lower parameter lowers the Ease Factor). Until (Condition) costs as
+  Year.
+- Ond counts only favored Abilities.
+- An unfinished ritual's shortfall gives one botch per 10 points and its Warping.
+- Utiseta botch dice: the usual, + the aura, + vis pawns.
+- A Casting Total below the Ease Factor produces no effect.
+- Lesser Craft Magic is offered as a Virtue (RM p. 11).
+- Age at least found at + 7 + years since the apprenticeship.
+- Muspelli get Academic and Arcane Abilities ("any Abilities").
+- Gathering rolls take wound and Fatigue penalties (p. 84); optional rule to ignore them, as Kotkill's example does.

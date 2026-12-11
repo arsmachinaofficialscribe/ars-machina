@@ -1,0 +1,91 @@
+Ars Machina — Scribe and Cast
+Version v4.11.2.0 (Muspelli magic)
+Build date: 2026-12-10
+Package: Cloudflare Pages (direct upload) and a self-contained offline HTML file
+
+Scope: the Muspelli tradition of Rival Magic (pp. 76–106) and three corrections to the 4.11 Amazon and Virtue work.
+New saved fields: st.mus (the Muspelli block) and st.play.m412 (the etin-mod and the ritual in progress). Both are
+cleaned on load; older saves load unchanged. The three new optional rules are stored in this browser only.
+
+NEW — the Muspelli in Build (RM pp. 76–84)
+- With the Muspelli Virtue, Build › Hedge Magic shows a Muspelli block:
+  - Jotun patron (pp. 77–80) and its allied pair. The patron's three favored Abilities, its fourth power and the
+    allied pair make six favored powers. They need no Virtue of their own.
+  - The patron's gandur and initiatory Flaw are named. A table lists each favored power with its magical defense
+    (p. 85).
+  - The etin-mod's design (pp. 83–84): up to 3 points on Str, Sta, Dex and Qik, none on one already +3 or more;
+    +1 Str and +1 Sta (not with Giant Blood); Giant Blood or Large gives +2 Str, –1 Qik and Size +3 instead of +2;
+    other changes and Size from Initiation are entered by hand.
+  - Two Mundane Qualities (p. 84), more from Initiation; Slippery and Venomous may repeat; Shell does not stack with
+    other Protection Qualities.
+  - Heipt Points (Gleipnir, p. 85), the gandur (owned; enchanted with 30 levels or more) and effects held in it.
+- Creation experience (p. 82): later life runs to the age the Muspelli was found; a season of Organization Lore:
+  Muspelli (5 XP); the apprenticeship, "240 experience points to divide among any Abilities"; then experience after
+  the apprenticeship at the usual rate. Age is checked against found at + 7 + years since.
+- Creation checks: The Gift; a patron; each favored power at 1 or more; the design limits; two Qualities.
+- A Muspelli may take Academic and Arcane Abilities (the 240 XP are for "any Abilities", p. 82).
+- Lesser Craft Magic (RM p. 11) is in the Virtue list.
+
+NEW — the etin-mod in Play (RM pp. 83–84)
+- Play › Situation has a Human form / Etin-mod switch for a Muspelli. In the etin-mod:
+  - Every roll uses the giant's Characteristics and Size.
+  - Soak gains +3 and the Qualities' Protection; Shell replaces armour.
+  - Social rolls (Presence, Communication, social Abilities) take –6 (p. 84).
+  - General Flaws stop applying, as the book says: "remove all General Flaws" (p. 83).
+  - Magical defenses are doubled.
+  - Natural weapons show Init, Atk, Dfn and Dam totals (DE pp. 393–394).
+- Maintaining the form: the hourly Deprivation roll (p. 84; DE p. 406), Stamina against 3 + the hours so far.
+  Failures are kept as a toll and fall on the human form on reverting. Unconscious or Incapacitating ends the form;
+  Incapacitating raises Gleipnir to its next level.
+- The PDF sheet always shows the human form.
+
+NEW — utiseta rituals (RM pp. 87–92)
+- Ease Factor = the Ability's base + 3 per step of Range, Duration and Target and per extra magnitude.
+  Hex at Touch, Voice or Arcane Connection adds nothing for Range; its delay goes into the base, sign reversed
+  (p. 96).
+- Power Modifier from Hamur, Ond, Blot and Litur (p. 88), each "best available" or chosen; at least ×1.
+- Casting Total = Characteristic + (Ability – Gleipnir) × Power Modifier + aura + Trolldomur alignment + stress die.
+  Botch dice: the usual, + the aura, + vis pawns. Rolled only in the etin-mod.
+- Gathering: Characteristic + Ability + simple die – 9 points each hour, until the Ease Factor is reached.
+  Ending early: the shortfall gives one botch per 10 points and the Warping it causes.
+- A finished effect can be stored in the gandur with the year and season; Release clears it.
+
+NEW — Gleipnir and Heipt (RM pp. 85–86)
+- Gleipnir lowers every Supernatural Ability roll of a Muspelli. At 0 or less the Ability cannot be used.
+- Heipt replaces Wizard's Twilight after 2 Warping Points in one event: Stamina + (Realm) Lore against the Warping
+  Score + the points gained + the aura. A tie is won; a botch fails. Gipt: –n Heipt Points (and 2n XP);
+  gleipnir: +2n Heipt Points.
+
+NEW — summoning the patron (RM pp. 92–94)
+- Intelligence + Muspelli Lore, in a Magic aura of 3 or more (Trolldomur alignment counts).
+- Purposes: open-ended (Ease Factor entered), sacrifice for the initiatory Flaw (15 – Warping Score), advice (9),
+  teaching (9, or 6 + Source Quality if higher), etin-mod Initiation (15, 18 or 30 with the Script Bonus).
+
+OPTIONAL RULES (Settings › Optional rules; all off)
+- musGleipDef: "Muspelli: Gleipnir lowers magical defenses too".
+- musGatherNoPen: "Muspelli: wounds and Fatigue do not lower gathering rolls". Kotkill's example (p. 91) counts no
+  penalty; by default they apply.
+- musHeiptAuraLore: "Muspelli: Heipt uses the aura's Realm Lore". By default it uses the emissary's realm.
+
+CORRECTED (from the 4.11.1.0 roll and modifier audit)
+- An Amazon rite at exactly its level failed to fail. A rite must beat its level (RM p. 25); an incantation still
+  succeeds at its level.
+- Magic Aura Temple: taking the Flaw now sets the temple aura to 3 once (RM p. 19); a later change is kept; removing
+  the Flaw resets 3 to 1.
+- "Appearance — Three Heads" is the Major Supernatural Flaw "Horrifying Appearance — Three Heads" (RM p. 83).
+  Saved characters are converted.
+- Sjonhverfing, Spadomur, Storm's Eye, Threads of Fate, Valgaldrar, Wildfire and Winter's Breath came free with any
+  Rival Magic social Virtue (an Amazon, for example). They now need their own Virtue (p. 83) or a Muspelli patron.
+
+NOT AUTOMATED (shown as notes or left to the troupe)
+- Tireless's extra Fatigue levels, Greater Immunity (Sleep), Decrepitude in the etin-mod.
+- The Outsider reaction when the affiliation is known (p. 83).
+- Aura weakening after an utiseta and the growth of Trolldomur alignment (p. 92): noted; enter the alignment by hand.
+- Favored Abilities "are not penalized by his other Supernatural Abilities" when learned (p. 82). The app has no
+  such learning penalty for anyone, so nothing changes.
+- Held effects expire by the year only; their targets are named in Build.
+
+TESTS
+- tests/run-tests.js: f41120Checks (both builds), 18 checks: the three corrections, Kotkill's numbers (RM pp. 87,
+  90–91), gathering and shortfall, Heipt, Gleipnir, the Deprivation toll, the PDF form, summoning, no bleed,
+  hostile saved data, the optional rules, no errors.

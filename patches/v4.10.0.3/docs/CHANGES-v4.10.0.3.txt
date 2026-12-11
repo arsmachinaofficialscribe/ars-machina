@@ -1,0 +1,36 @@
+Ars Machina — Scribe and Cast
+Version v4.10.0.3 (free Virtues and Gifted companions)
+Build date: 2026-12-03
+Package: Cloudflare Pages (direct upload) and a self-contained offline HTML file
+
+Scope: fixes only, from a player's bug report. No save-format change.
+
+FIX — the Free tick box on Virtues and Flaws could not be reached
+- Reported: making an Ex Miscellanea magus, nothing could mark the House's Virtues and Flaw as free; only the remove
+  button responded. Same in Safari, Chrome and Firefox on macOS.
+- Cause: 4.9.10.0 hid an unticked Free box (.vf-row .meta .chk:has(input:not(:checked)), specificity 0,4,1) and
+  meant to show it while the row is hovered or focused (.vf-row:is(:hover,:focus-within) .meta .chk, 0,4,0). The
+  hiding rule always won, so an unticked box was never shown, in any browser. Every House benefit that asks the player
+  to tick Free (Ex Miscellanea, Jerbiton and any free Virtue added by hand) was affected. Present since 4.9.10.0.
+- Fix: the showing rule carries the same :has() test (0,5,1) and now wins. Behaviour is what 4.9.10.0 intended: the
+  box shows while the row is hovered or a field in it has focus, and a ticked box always shows.
+
+FIX — a companion could not take The Gift
+- Reported: a Gifted companion needed a custom Virtue; the Virtue search offered only "Unaffected by The Gift".
+- Cause: both Virtue pickers (vfAllowed for the search, vfOptions for the list) excluded The Gift for every
+  character type. Magi receive it locked at creation, so nothing else could add it. The companion rule that opens
+  Hermetic Virtues to a Gifted companion was already in place but unreachable.
+- Rules: Definitive Edition p. 45 ("Companions may have The Gift, and thus take Hermetic Virtues or Flaws ... The
+  Gift is, however, free, even if taken by a companion"); p. 63 (companion creation: no Hermetic Virtues and Flaws
+  unless you have The Gift); pp. 63-64 (grogs may not take The Gift). The Gift itself: p. 83 (Free, Special) and
+  p. 63.
+- Fix: The Gift is offered to companions in both pickers. Grogs still cannot take it; magi keep their locked copy.
+
+NOT CHANGED — Amazon Sorceress and Amazonian magic
+- Amazon Sorceress (Rival Magic p. 19) already opens Martial and Arcane Abilities at creation, and Amazonia Lore,
+  Amazonian Chant and Amazonian Spellcraft (Rival Magic p. 17) are in the Ability list. The Amazons' magic is not yet
+  a Hedge Magic tradition in the app; adding it is a rules block to be checked against Rival Magic and is left for a
+  later release.
+
+TESTS
+- tests/run-tests.js: f41003Checks (both builds).

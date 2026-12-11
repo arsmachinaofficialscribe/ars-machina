@@ -1,0 +1,61 @@
+Ars Machina — Scribe and Cast
+Version v4.11.0.0 (Amazonian sorcery)
+Build date: 2026-12-03
+Package: Cloudflare Pages (direct upload) and a self-contained offline HTML file
+
+Scope: a rules block (Minor by the versioning rule). New saved field st.amz; older saves load unchanged.
+Requested after a player's report that Amazon Sorceress gave no access to Amazonian magic.
+
+NEW — Amazonian sorcery (Rival Magic pp. 17-43)
+- Who: a non-magus with the Virtue Amazon Sorceress (window.amAmazonOn). The Virtue joins the hedge tradition list
+  (4.9.7.6 HEDGE_VIRT), so the Hedge Magic section and its rail entry open, and hasHedge() shows Play › Hedge magic.
+- Saved data st.amz {arts {Al Ma Pa Ap Ka Nu So Zo: XP}, spells [{n, v, c, lvl, r, d, rite, req, notes, ref, bi}],
+  sc {c, xp}, aura, over, succ}, cleaned on migrate and blankState (hostile values tested).
+- Build: an "Amazonian sorcery" block inside #s-hedge-known: apprenticeship age, years after it, temple aura;
+  the eight Arts (XP, score, Consonant defence = Art / 5 rounded up, RM p. 31); scepter (Consonant, XP, score
+  capped at hers, RM p. 28); incantations and rites with Range/Duration steps from the Consonant's base (RM pp.
+  23-24) and the Temple Total at creation; "Add from Rival Magic" (44 spells, pp. 32-43, levels as printed);
+  guidelines table (pp. 32-42, in brief); Sacred Sickness tally (p. 29).
+- Experience (RM p. 17): budget() for a sorceress ends later life at the apprenticeship age, adds "Amazonian
+  apprenticeship" 240 (Skilled Mistress 300) and "Amazonian sorcery after apprenticeship" 30 a year, and counts
+  Art XP and spell levels as spent; stageReport() draws them from those two pools; their stage cards say so.
+- Creation checks: The Gift (p. 19); Amazonian Chant 3, Spellcraft 1, Cult Lore 1 (p. 17); at least 60 spell
+  levels (p. 17); each spell within its Temple Total at aura 1 (p. 17); incantations without requisites, rites
+  with one and Duration Month (pp. 25-26); scepter (p. 28); age >= apprenticed + 15 + years after (p. 17);
+  for any Amazon: no Code of Hermes, Magic Theory, Parma Magica, Order of Hermes or other Organization Lore,
+  Dead Language, and only the Amazon Social Status Virtues and Flaws (pp. 17-18); for a sorceress: none of the
+  Hermetic Virtues and Flaws the book bars (pp. 17-18).
+- Play › Hedge magic: roll r411:cast for a known or unlisted spell: Communication + Vowel + Consonant + aura
+  (Magic realm, RM p. 22) + stress die against the level; a rite uses the lower Art where its requisite is lower
+  (RM p. 25; DE p. 311); scepter and Poor Incantation Magic (-5) apply to incantations; condition penalties apply.
+  The result gives aiming (total - level + Finesse, scepter; Clumsy Magic -3) against the Range's Ease Factor or
+  the target's Defense, Penetration, the resistance Ease Factor (6, Strong Magic 9, Frail Magic 3, + magnitude +
+  Chant), the real Duration (x Chant), Warping per botch zero, Fatigue for a failed incantation. Rites: blocked
+  until Cult Lore (plus assistants) reaches the magnitude; botch dice = magnitude + aura; long-term Fatigue;
+  Warping on herself when the rite's Range is Personal. Temple Totals for all fifteen pairs, learning,
+  contemplation, opening an apprentice, enchanting. Roll r411:sick (Intelligence + stress against Warping Score +
+  stress); its buttons roll the further simple die less Cult Lore, record the Warping and keep the tally.
+- Virtues and Flaws added (RM pp. 18-19): Martial Connection to Magic, Strong Magic, Proven Raider (+50 Martial
+  XP pool), Skilled Mistress, Poor Incantation Magic, Magic Aura Temple. Clumsy Magic, Harnessed Magic,
+  Unpredictable Magic and Short-Lived Magic cost as Major for a sorceress (vfSize wrapper). Ability added:
+  Amazonian Cult Lore (Arcane, p. 17). Amazonian Chant and Cult Lore open to a sorceress without a further Virtue.
+
+OUR READINGS (recorded for review)
+- Skilled Mistress: the book gives no size line; it keeps Skilled Parens' (Minor, Hermetic; DE p. 108).
+- Rite Fatigue: "1 Long-Term Fatigue Level per 2 magnitudes" rounded up, which matches "any rite above the 8th
+  magnitude will push the sorceress into unconsciousness" (RM pp. 25-26).
+- The scepter adds to incantations, as printed; not to rites.
+- Aiming uses the casting roll's total (the formula has no die of its own); a hit outside combat is a total at or
+  above the Range's Ease Factor; in combat it must exceed the Defense total (RM p. 26).
+- Sacred Sickness: a tie counts as overcoming it.
+- Klymene (RM p. 21) has Affinity with Zoi, which pp. 17-18 bar; the check follows the rule text.
+- Printed levels stand where the printed base does not add up (The Soothing Balm of Antiope, p. 39: base 2 + 5
+  magnitudes gives 15, printed 20).
+
+NOT INCLUDED
+- Amazon weapons and armour (p. 20: the book equates them to axe, pole axe, short bow, round shield and full
+  metal reinforced leather, p. 21). The Centaur's Heart and The Living Goddess initiations (pp. 30-31), the
+  Amazon spirits (pp. 39-43).
+
+TESTS
+- tests/run-tests.js: f41100Checks (both builds), 12 checks.

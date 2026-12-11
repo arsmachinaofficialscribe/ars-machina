@@ -1,0 +1,49 @@
+Ars Machina — Scribe and Cast
+Version v4.10.0.2 (focus, limits and page fixes)
+Build date: 2026-11-21
+Package: Cloudflare Pages (direct upload) and a self-contained offline HTML file
+
+Scope: fixes only, from the review of 4.10.0.1. No save-format change.
+
+FIX — Tab out of a Play field left focus on the page
+- Cause: leaving a changed field fires its change event while focus is moving. The Play change listener redrew at
+  once, the keyed redraw (4.9.11.0) rebuilt the block holding the control focus was moving to, and the browser then
+  had nowhere to put focus. Tab from long-term Fatigue or the language cap left the next key with nothing to act on;
+  a click on a wound + right after typing long-term Fatigue was also lost. Present since 4.9.11.0.
+- Fix: when the change fires because focus is leaving the field, Play redraws after focus has arrived
+  (window.amPlayAfterBlur), and the control it arrived on keeps focus through the redraw.
+- The two copies of 4.10.0.1's field keeping (Play in the 4.9.11.0 script, Build in the 4.10.0.1 script) are one
+  helper, window.amFocusKeep {take, give}, in the v4.10.0.2 script. It also refocuses a kept field that the redraw
+  moved (moving a field blurs it), restores its selection, and removes attributes the new copy no longer has in Build
+  as it already did in Play. When Build keeps a growing text box for a plain text field, it keeps the box's
+  f975-grow class, rows and height instead of taking the plain field's class (latent: no Build text field tried
+  redraws its section while typing).
+
+FIX — Play number fields kept to their limits
+- Long-term Fatigue (0–5) and the language cap (0–5) stored 25. Play number fields that go through the Play field
+  listener now keep to their own min and max: the maximum (and a minimum of 0 or below) while typing, both when the
+  field is left (window.amClampNum). Build fields are unchanged: they do not clamp either, and that is left for a
+  decision because some Build limits are ranges of convenience (ages, years).
+
+FIX — Hex and Sense Passions give their Ability at 1
+- Definitive Edition p. 85 (Hex) and p. 107 (Sense Passions): "This gives her the Supernatural Ability … at 1". Both
+  were missing from the 4.10.0.0 grant list. Their Abilities now cite the Definitive Edition (Hex p. 165, Sense
+  Passions p. 171; were RM p. 85 and RoP:I p. 94).
+
+FIX — Ability page references (DE_ABIL_PAGE), checked against the page markers of the Definitive Edition text
+- Animal Handling 160 → 159, Animal Ken 160 → 159, Area Lore 160 → 159, Enchanting Music 162 → 164, Faerie Lore
+  164 → 165, Magic Theory 160 → 168, Medicine 163 → 168, Organization Lore 164 → 169. The other 51 entries agree.
+
+LEFT FOR A DECISION
+- The Definitive Edition names the Virtue and Ability "Enchanting (Ability)" (pp. 78, 164); the app keeps the ArM5
+  name Enchanting Music, which gets the grant. A second catalogue entry, "Enchanting (Ability)" (HoH:MC p. 86), gets
+  none.
+
+TESTS
+- f41002Checks (both builds), 8 checks: Tab from long-term Fatigue and the language cap reaches the next control; a
+  wound + clicked right after typing counts; the two fields keep to their maximum; the caret stays mid-text in Play
+  (reference label) and in Build (Name, a growing text box); the shared helper keeps a growing text box; Hex and
+  Sense Passions grants; ten Ability page references; no page errors.
+- typingChecks (4.10.0.1): a Play number field whose maximum is below 25 now expects its maximum (long-term
+  Fatigue and the language cap give 5).
+- Screenshot differences from 4.10.0.1: none.

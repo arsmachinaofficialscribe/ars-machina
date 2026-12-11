@@ -1,0 +1,23 @@
+Source verification — v4.11.1.0 (Rival Magic; printed page = PDF page)
+
+Checked line by line against Rival Magic (columns split by position) and the Definitive Edition text:
+- RM p. 83: Major Supernatural Virtues; "Each one grants a Supernatural Ability at a score of 1": Hex, Sjonhverfing, Spadomur, Storm’s Eye, Summon Animals, Threads of Fate,
+  Valgaldrar, Wildfire, Winter’s Breath.
+- Ability headings: Entrancement p. 95, Hex p. 95, Shapeshifter p. 96, Sjonhverfing p. 96, Spadomur p. 97,
+  Storm’s Eye p. 98, Summon Animals p. 99, Threads of Fate p. 100, Valgaldrar p. 102, Wildfire p. 103,
+  Winter’s Breath p. 104.
+- DE: Hex Virtue p. 85, Summon Animals Virtue p. 111, Summon Animals Ability p. 171 (the DE wins where it speaks).
+- RM p. 28 (scepter): "only aids the sorceress when she is casting or learning incantations of the specified
+  Consonant"; adds "to the casting total of any incantation", "to any Temple Total that concerns the Consonant",
+  and "to any aiming rolls for incantations". RM p. 30: Opening uses an Alala Zoi Temple Total.
+- RM p. 26 (aiming): "Casting Total – Spell Level + Finesse"; in combat the aiming roll must be higher than the
+  Defense total; otherwise the Range's Ease Factor (Personal 0, Sister 3, Cousin 6, Seen Stranger 9, Unseen 15).
+- RM pp. 25-26 (rites): "1 Long-Term Fatigue Level per 2 magnitudes"; "any rite above the 8th magnitude will push
+  the sorceress into unconsciousness". DE p. 6: unspecified division rounds down.
+- RM p. 29 (Sacred Sickness): Intelligence + stress die vs Warping Score + stress die; benefits "very similar" to
+  comprehending Twilight. DE p. 228: Twilight comprehension.
+- RM p. 18: "Minor Hermetic Virtues: All except for Affinity with Art, ...". RM p. 21: Klymene has Affinity with Zoi.
+
+Our readings: the scepter's Temple Total limited to learning incantations (the restrictive sentence governs; optional
+rule for the other); the scepter added again to aiming as printed (optional rule to count it once); Sickness ties to
+the sorceress by parity with Twilight comprehension.

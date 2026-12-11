@@ -1,0 +1,34 @@
+Source verification — v4.11.3.0 (Rival Magic; printed page = PDF page)
+
+Checked against Rival Magic and the Definitive Edition text:
+- RM p. 6: a magus Opening an apprentice already Opened by a non-Hermetic tradition must "add 30 to the
+  Intellego Vim Lab Total". Opening Ease Factor: twice the Supernatural Ability and Art scores, +12 if already
+  Opened "(including the Order of Hermes)"; Minor-Virtue scores count at least 2, Major at least 6.
+- RM p. 7: an Opened Gift "must subtract at least 15 from the source quality", or the sum of Abilities and Arts
+  if higher. Loyalty situation rolls –3, –6 with the Blatant Gift; supporters Leadership × 2.
+- RM p. 9: favored Abilities need not subtract the Supernatural Ability total. "Magical defenses are not
+  cumulative": only the best applies. Defense bonus: Art ÷ 5 rounded up, or the Ability score.
+- RM p. 10: Immovable Object, Strength of Form and Veil of Secrecy rolls; Magical Fortitude, Alacritous Fortune,
+  Confounding Magics. Rival wizards draw their magic from the Magic Realm: no Warping from a strong Magic aura.
+  Vis: Perception + Magic Sensitivity against 12 – pawns.
+- RM p. 11: vis by Theory or Magic Lore (12 and 15). Potent Sorcery, Major Supernatural: +3, or 3 + a Shape or
+  Material bonus, within the focus; "only ever have one version of this Virtue". Greater Magical Defenses doubles
+  the bonuses, not Parma Magica. Lesser Craft Magic: the total only has to equal the level.
+- RM p. 12: Lesser Craft Magic limits; "Major Story Flaw: Known Wizard"; "Minor Supernatural Flaw: No Magical
+  Defenses"; the Hermetic Virtues and Flaws non-Hermetic Gifted characters may take.
+- RM p. 17: Amazonian Chant is the founders' dead language, unwritten.
+- RM p. 18: Martial Connection to Magic, "at least 2 experience points in a Martial Ability", 1 in Finesse, once a
+  season; Harnessed Magic Major for Amazons; Magical Animal Companion.
+- RM p. 19: Symbolic Understanding, Major Supernatural: raising one Vowel gives 1 experience in the other two.
+- RM pp. 20–21: Polemusa and Klymene. "a labrys has the same combat stats as an axe"; sagaris as a pole axe,
+  Scythian bow as a short bow, pelta as a round shield, armor as full metal reinforced leather.
+- RM p. 27: "Contemplation Source Quality: 4 + Magic Aura"; Arts and Arcane Abilities are not raised from books or
+  vis; teaching and contemplation need a temple.
+- RM p. 30: an Alala Zoi Temple Total of twice the Opening Ease Factor opens the apprentice; "four times the Opening
+  Ease Factor or more" keeps the Supernatural Abilities. Script viability, impurities on the Extraordinary Results
+  chart, Initiation Total with no die.
+- RM p. 31: The Centaur's Heart, Target Level 18; The Living Goddess, Target Level 30, Magic Might equal to her
+  highest Art, Transformed (Being) (RoP:M p. 47). Consonant defenses.
+- HMRE p. 12: Greater and No Magical Defenses, Known Hedge Wizard (unchanged; Known Wizard is RM's own Flaw).
+- DE p. 383: the Supernatural Ability learning penalty the app keeps for magi and other characters.
+- DE p. 390: Warping from living in a strong aura; none when the magic comes from the same Realm.
